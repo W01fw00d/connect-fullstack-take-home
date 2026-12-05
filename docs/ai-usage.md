@@ -2,6 +2,8 @@
 
 AI agent tools were used in most steps of the software development lifecycle to guide the output using specific skills:
 
+# Agnostic
+
 - Planning
   `/grill-with-docs`: Starts a discussion between a human and an AI agent that produces an ADR.
   `/to-spec`: Creates a main GitHub issue containing the specifications for each challenge task.
@@ -11,10 +13,18 @@ AI agent tools were used in most steps of the software development lifecycle to 
   `/implement`: Implements a given ticket.
   `/code-review`: Performs a critical review of the current branch.
 
-## Skills sources
+# Framework-specific
 
-https://github.com/mattpocock/skills (planning and implementation)
+- https://github.com/affaan-m/ecc --skill springboot-tdd
+- https://github.com/antfu/skills --skill vitest
+- https://github.com/itechmeat/llm-code --skill react-testing-library
+- https://github.com/deckardger/tanstack-agent-skills --skill tanstack-query-best-practices
 
-## Other tools
+## Skills source
 
-`CodeRabbit`: used in GitHub PRs for AI assisted code review
+https://www.skills.sh/
+
+## Platforms
+
+- Github Copilot
+- `CodeRabbit`: used in GitHub PRs for AI assisted code review
