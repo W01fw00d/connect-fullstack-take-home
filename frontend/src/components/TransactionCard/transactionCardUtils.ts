@@ -1,4 +1,7 @@
-import type { TransactionType, TransactionStatus } from '../../types/transaction';
+import type {
+  TransactionType,
+  TransactionStatus,
+} from '../../types/transaction';
 
 type TransactionDisplay = {
   icon: string;

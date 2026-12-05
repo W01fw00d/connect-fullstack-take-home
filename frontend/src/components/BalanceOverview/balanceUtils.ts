@@ -1,4 +1,7 @@
-import type { TransactionEntry, TransactionFilter } from '../../types/transaction';
+import type {
+  TransactionEntry,
+  TransactionFilter,
+} from '../../types/transaction';
 
 export type BalanceFilterItem = {
   label: string;

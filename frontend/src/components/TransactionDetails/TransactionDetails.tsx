@@ -1,6 +1,10 @@
 import type { TransactionEntry } from '../../types/transaction';
 import { formatCurrency } from '../BalanceOverview/balanceUtils';
-import { getTransactionDisplay, getStatusLabel, getStatusClass } from '../TransactionCard/transactionCardUtils';
+import {
+  getTransactionDisplay,
+  getStatusLabel,
+  getStatusClass,
+} from '../TransactionCard/transactionCardUtils';
 import styles from './TransactionDetails.module.css';
 import { useEffect } from 'react';
 
@@ -9,7 +13,10 @@ type TransactionDetailsProps = {
   onClose: () => void;
 };
 
-export function TransactionDetails({ transaction, onClose }: TransactionDetailsProps) {
+export function TransactionDetails({
+  transaction,
+  onClose,
+}: TransactionDetailsProps) {
   const display = getTransactionDisplay(transaction.type, transaction.status);
   const statusClass = getStatusClass(transaction.status);
 
@@ -26,7 +33,9 @@ export function TransactionDetails({ transaction, onClose }: TransactionDetailsP
       <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
           <p className={styles.title}>Transaction Details</p>
-          <span className={styles.closeBtn} onClick={onClose}>&times;</span>
+          <span className={styles.closeBtn} onClick={onClose}>
+            &times;
+          </span>
         </div>
 
         <div className={styles.body}>
@@ -48,7 +57,10 @@ export function TransactionDetails({ transaction, onClose }: TransactionDetailsP
             )}
             <DetailRow label="Description" value={transaction.description} />
             <DetailRow label="Date" value={transaction.fulfilmentDate} />
-            <DetailRow label="Net Amount" value={formatCurrency(transaction.netAmount)} />
+            <DetailRow
+              label="Net Amount"
+              value={formatCurrency(transaction.netAmount)}
+            />
 
             {transaction.paymentMethod && (
               <DetailRow

@@ -28,4 +28,5 @@ export type TransactionListResponse = {
   transactions: TransactionEntry[];
 };
 
-export type TransactionFilter = 'all' | 'sales' | 'balance_payments' | 'payouts' | 'other';
+export type TransactionFilter =
+  'all' | 'sales' | 'balance_payments' | 'payouts' | 'other';

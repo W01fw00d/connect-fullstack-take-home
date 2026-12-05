@@ -1,6 +1,11 @@
 import { useMemo } from 'react';
 import type { TransactionEntry } from '../../types/transaction';
-import { groupTransactionsByDate, computeClosingBalances, formatCurrency, formatDate } from '../BalanceOverview/balanceUtils';
+import {
+  groupTransactionsByDate,
+  computeClosingBalances,
+  formatCurrency,
+  formatDate,
+} from '../BalanceOverview/balanceUtils';
 import { TransactionCard } from '../TransactionCard/TransactionCard';
 import styles from './TransactionsList.module.css';
 
@@ -29,7 +34,9 @@ export function TransactionsList({
         <div key={date} className={styles.dateGroup}>
           <div className={styles.dateHeader}>
             <span className={styles.dateLabel}>{formatDate(date)}</span>
-            <span className={styles.dateTotal}>{formatCurrency(closingBalances.get(date) ?? 0)}</span>
+            <span className={styles.dateTotal}>
+              {formatCurrency(closingBalances.get(date) ?? 0)}
+            </span>
           </div>
           <div className={styles.cards}>
             {group.map((tx) => (
