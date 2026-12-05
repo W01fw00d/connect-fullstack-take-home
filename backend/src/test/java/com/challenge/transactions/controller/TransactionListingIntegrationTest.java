@@ -1,0 +1,140 @@
+package com.challenge.transactions.controller;
+
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.LocalDate;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.challenge.transactions.domain.Transaction;
+import com.challenge.transactions.domain.TransactionStatus;
+import com.challenge.transactions.domain.TransactionType;
+import com.challenge.transactions.repository.TransactionRepository;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class TransactionListingIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private TransactionRepository transactionRepository;
+
+    @Test
+    void listsOnlyTransactionsBelongingToRequestedSupplier() throws Exception {
+        transactionRepository.save(transaction("supplier-one", 1001L));
+        transactionRepository.save(transaction("supplier-two", 2002L));
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions[*].id").value(contains("supplier-one")));
+    }
+
+    @Test
+    void filtersIndependentlyAndCombinesTypeAndStatusFilters() throws Exception {
+        transactionRepository.save(transaction(
+                "order-completed", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-01-01")));
+        transactionRepository.save(transaction(
+                "order-failed", 1001L, TransactionType.ORDER, TransactionStatus.FAILED,
+                LocalDate.parse("2026-01-02")));
+        transactionRepository.save(transaction(
+                "payout-completed", 1001L, TransactionType.PAYOUT, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-01-03")));
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001).param("type", "ORDER"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions[*].id")
+                        .value(containsInAnyOrder("order-completed", "order-failed")));
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001).param("status", "COMPLETED"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions[*].id")
+                        .value(containsInAnyOrder("order-completed", "payout-completed")));
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
+                        .param("type", "ORDER")
+                        .param("status", "COMPLETED"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions[*].id").value(contains("order-completed")));
+    }
+
+    @Test
+    void includesTransactionsOnBothFulfilmentDateBoundaries() throws Exception {
+        transactionRepository.save(transaction(
+                "before-range", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-02-01")));
+        transactionRepository.save(transaction(
+                "start-boundary", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-02-02")));
+        transactionRepository.save(transaction(
+                "inside-range", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-02-03")));
+        transactionRepository.save(transaction(
+                "end-boundary", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-02-04")));
+        transactionRepository.save(transaction(
+                "after-range", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-02-05")));
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
+                        .param("fromDate", "2026-02-02")
+                        .param("toDate", "2026-02-04"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions[*].id")
+                        .value(containsInAnyOrder("start-boundary", "inside-range", "end-boundary")));
+    }
+
+    @Test
+    void ordersByFulfilmentDateDescendingThenIdDescending() throws Exception {
+        transactionRepository.save(transaction(
+                "earlier", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-02-28")));
+        transactionRepository.save(transaction(
+                "tie-a", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-03-01")));
+        transactionRepository.save(transaction(
+                "tie-z", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-03-01")));
+        transactionRepository.save(transaction(
+                "later", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-03-02")));
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions[*].id")
+                        .value(contains("later", "tie-z", "tie-a", "earlier")));
+    }
+
+    private Transaction transaction(String id, Long supplierId) {
+        return transaction(id, supplierId, TransactionType.ORDER, TransactionStatus.COMPLETED, null);
+    }
+
+    private Transaction transaction(
+            String id,
+            Long supplierId,
+            TransactionType type,
+            TransactionStatus status,
+            LocalDate fulfilmentDate) {
+        Transaction transaction = new Transaction();
+        transaction.setId(id);
+        transaction.setTransactionType(type);
+        transaction.setSupplierId(supplierId);
+        transaction.setStatus(status);
+        transaction.setFulfilmentDate(fulfilmentDate);
+        return transaction;
+    }
+}
