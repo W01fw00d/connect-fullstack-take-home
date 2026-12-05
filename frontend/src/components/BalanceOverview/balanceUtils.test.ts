@@ -42,15 +42,13 @@ describe('balance utilities', () => {
       const second = transaction({ id: 'second', fulfilmentDate: '2026-12-02' });
       const third = transaction({ id: 'third', fulfilmentDate: '2026-12-03' });
       const input = [first, second, third];
-      const before = [...input];
+      const before = input.map((entry) => ({ ...entry }));
       const groups = groupTransactionsByDate(input);
 
       expect(Array.from(groups.keys())).toEqual(['2026-12-03', '2026-12-02']);
       expect(groups.get('2026-12-03')).toEqual([first, third]);
       expect(groups.get('2026-12-02')).toEqual([second]);
       expect(input).toEqual(before);
-      expect(input[0]).toBe(first);
-      expect(input[2]).toBe(third);
     });
 
     it('returns no groups for empty input', () => {
@@ -170,10 +168,10 @@ describe('balance utilities', () => {
     });
 
     it('formats zero, positive, negative, and thousands values as euros', () => {
-      expect(formatCurrency(0)).toContain('0');
-      expect(formatCurrency(12.34)).toContain('12');
-      expect(formatCurrency(-12.34)).toContain('-');
-      expect(formatCurrency(1234)).toContain('1');
+      expect(formatCurrency(0)).toBe('€0.00');
+      expect(formatCurrency(12.34)).toBe('€12.34');
+      expect(formatCurrency(-12.34)).toBe('-€12.34');
+      expect(formatCurrency(1234)).toBe('€1,234.00');
     });
 
     it('formats Today and Yesterday deterministically', () => {

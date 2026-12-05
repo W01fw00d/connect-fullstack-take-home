@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TransactionEntry } from '../../types/transaction';
 import {
@@ -60,9 +60,14 @@ describe('TransactionsList', () => {
 
     expect(screen.getByText('Newest payout')).toBeInTheDocument();
     expect(screen.getByText('Oldest order')).toBeInTheDocument();
-    expect(screen.getByText(formatDate('2026-12-04'))).toBeInTheDocument();
-    expect(screen.getByText(formatDate('2026-12-03'))).toBeInTheDocument();
-    expect(screen.getByText(formatCurrency(-10))).toBeInTheDocument();
-    expect(screen.getAllByText(formatCurrency(10)).length).toBeGreaterThanOrEqual(2);
+    const newestDate = screen.getByText(formatDate('2026-12-04'));
+    const oldestDate = screen.getByText(formatDate('2026-12-03'));
+    const newestHeader = newestDate.parentElement;
+    const oldestHeader = oldestDate.parentElement;
+
+    expect(newestHeader).not.toBeNull();
+    expect(oldestHeader).not.toBeNull();
+    expect(within(newestHeader!).getByText(formatCurrency(-10))).toBeInTheDocument();
+    expect(within(oldestHeader!).getByText(formatCurrency(10))).toBeInTheDocument();
   });
 });
