@@ -1,3 +1,7 @@
+## Testing
+
+- Give every test a readable, behavior-focused description in test output and source code; use JUnit `@DisplayName` for Java tests.
+
 ## Agent skills
 
 ### Issue tracker

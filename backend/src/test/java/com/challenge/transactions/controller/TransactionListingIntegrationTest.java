@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDate;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -34,6 +35,7 @@ class TransactionListingIntegrationTest {
     private TransactionRepository transactionRepository;
 
     @Test
+    @DisplayName("lists only transactions belonging to the requested supplier")
     void listsOnlyTransactionsBelongingToRequestedSupplier() throws Exception {
         transactionRepository.save(transaction("supplier-one", 1001L));
         transactionRepository.save(transaction("supplier-two", 2002L));
@@ -44,6 +46,7 @@ class TransactionListingIntegrationTest {
     }
 
     @Test
+    @DisplayName("applies type and status filters independently and together")
     void filtersIndependentlyAndCombinesTypeAndStatusFilters() throws Exception {
         transactionRepository.save(transaction(
                 "order-completed", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
@@ -73,6 +76,7 @@ class TransactionListingIntegrationTest {
     }
 
     @Test
+    @DisplayName("includes transactions on both fulfilment date boundaries")
     void includesTransactionsOnBothFulfilmentDateBoundaries() throws Exception {
         transactionRepository.save(transaction(
                 "before-range", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
@@ -99,6 +103,7 @@ class TransactionListingIntegrationTest {
     }
 
     @Test
+    @DisplayName("orders by fulfilment date descending, then ID descending")
     void ordersByFulfilmentDateDescendingThenIdDescending() throws Exception {
         transactionRepository.save(transaction(
                 "earlier", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
