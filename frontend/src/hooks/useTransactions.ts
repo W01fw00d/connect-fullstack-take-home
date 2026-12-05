@@ -1,6 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchTransactions } from '../api/transactions';
-import type { TransactionFilter, TransactionType, TransactionListResponse } from '../types/transaction';
+import type {
+  TransactionFilter,
+  TransactionType,
+  TransactionListResponse,
+} from '../types/transaction';
 
 const filterToType: Record<TransactionFilter, TransactionType | undefined> = {
   all: undefined,
@@ -15,8 +19,7 @@ export function useTransactions(supplierId: number, filter: TransactionFilter) {
 
   return useQuery<TransactionListResponse>({
     queryKey: ['transactions', supplierId, filter],
-    queryFn: ({ signal }) =>
-      fetchTransactions({ supplierId, type, signal }),
+    queryFn: ({ signal }) => fetchTransactions({ supplierId, type, signal }),
     refetchOnWindowFocus: false,
   });
 }

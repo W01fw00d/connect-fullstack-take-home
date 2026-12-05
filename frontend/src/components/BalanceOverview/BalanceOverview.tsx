@@ -1,5 +1,8 @@
 import { useState, useMemo, useCallback } from 'react';
-import type { TransactionEntry, TransactionFilter } from '../../types/transaction';
+import type {
+  TransactionEntry,
+  TransactionFilter,
+} from '../../types/transaction';
 import { useTransactions } from '../../hooks/useTransactions';
 import { FilterTabs } from '../FilterTabs/FilterTabs';
 import { TransactionsList } from '../TransactionsList/TransactionsList';
@@ -12,14 +15,15 @@ type BalanceOverviewProps = {
 
 export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
   const [filter, setFilter] = useState<TransactionFilter>('all');
-  const [selectedTransaction, setSelectedTransaction] = useState<TransactionEntry | null>(null);
+  const [selectedTransaction, setSelectedTransaction] =
+    useState<TransactionEntry | null>(null);
 
   const { data, isLoading } = useTransactions(supplierId, filter);
 
-  const transactions = useMemo(
-    () => data?.transactions ?? [],
-    [data],
-  );
+  // TODO: is this useMemo necessary?
+  // The hook could just return transactions directly, instead of the whole data
+  // If we remove this use Memo, do the App still work?
+  const transactions = useMemo(() => data?.transactions ?? [], [data]);
 
   const handleTransactionClick = useCallback((tx: TransactionEntry) => {
     setSelectedTransaction(tx);
@@ -34,10 +38,8 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
       <div className={styles.heading}>Balance Overview</div>
 
       <FilterTabs activeFilter={filter} onFilterChange={setFilter} />
-
-      {isLoading && (
-        <div className={styles.state}>Loading transactions...</div>
-      )}
+      {/* TODO: use Suspense? */}
+      {isLoading && <div className={styles.state}>Loading transactions...</div>}
 
       {!isLoading && (
         <TransactionsList

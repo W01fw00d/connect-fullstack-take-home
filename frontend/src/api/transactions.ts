@@ -1,4 +1,7 @@
-import type { TransactionListResponse, TransactionType } from '../types/transaction';
+import type {
+  TransactionListResponse,
+  TransactionType,
+} from '../types/transaction';
 
 const BASE_URL = '/api';
 

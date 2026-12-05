@@ -1,4 +1,9 @@
-import type { TransactionEntry, TransactionFilter } from '../../types/transaction';
+// TODO: add unit tests
+
+import type {
+  TransactionEntry,
+  TransactionFilter,
+} from '../../types/transaction';
 
 export type BalanceFilterItem = {
   label: string;
