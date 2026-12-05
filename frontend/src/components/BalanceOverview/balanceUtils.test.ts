@@ -160,7 +160,7 @@ describe('balance utilities', () => {
     });
   });
 
-  describe('filter metadata and formatting', () => {
+  describe('getBalanceFilterItems', () => {
     it('returns the exact filter labels and values in display order', () => {
       expect(getBalanceFilterItems()).toEqual([
         { label: 'All', value: 'all' },
@@ -170,14 +170,18 @@ describe('balance utilities', () => {
         { label: 'Other', value: 'other' },
       ]);
     });
+  });
 
+  describe('formatCurrency', () => {
     it('formats zero, positive, negative, and thousands values as euros', () => {
       expect(formatCurrency(0)).toBe('€0.00');
       expect(formatCurrency(12.34)).toBe('€12.34');
       expect(formatCurrency(-12.34)).toBe('-€12.34');
       expect(formatCurrency(1234)).toBe('€1,234.00');
     });
+  });
 
+  describe('formatDate', () => {
     it('formats Today and Yesterday deterministically', () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date('2026-12-05T12:00:00'));
