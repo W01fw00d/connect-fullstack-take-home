@@ -35,14 +35,17 @@ class TransactionListingIntegrationTest {
     private TransactionRepository transactionRepository;
 
     @Test
-    @DisplayName("lists only transactions belonging to the requested supplier")
-    void listsOnlyTransactionsBelongingToRequestedSupplier() throws Exception {
-        transactionRepository.save(transaction("supplier-one", 1001L));
+    @DisplayName("lists only the requested supplier's transactions with ISO fulfilment dates")
+    void listsOnlyRequestedSupplierTransactionsWithIsoFulfilmentDates() throws Exception {
+        transactionRepository.save(transaction(
+                "supplier-one", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-03-10")));
         transactionRepository.save(transaction("supplier-two", 2002L));
 
         mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.transactions[*].id").value(contains("supplier-one")));
+                .andExpect(jsonPath("$.transactions[*].id").value(contains("supplier-one")))
+                .andExpect(jsonPath("$.transactions[0].fulfilmentDate").value("2026-03-10"));
     }
 
     @Test
