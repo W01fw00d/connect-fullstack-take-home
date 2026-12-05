@@ -29,6 +29,7 @@
 
 # local
 notes.md
+mock-requests
 
 # AI Agents
 .agents
