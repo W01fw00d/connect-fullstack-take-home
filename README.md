@@ -50,6 +50,14 @@ npm run dev
 
 The app starts at `http://localhost:5173`. API requests are proxied to the backend.
 
+Run the frontend tests from `frontend/`:
+
+```bash
+npm test
+```
+
+To run tests in watch mode, use `npm run test:watch`.
+
 ## API Endpoints
 
 ### List Transactions
