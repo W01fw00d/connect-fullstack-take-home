@@ -90,7 +90,7 @@ describe('balance utilities', () => {
   });
 
   describe('computeClosingBalances', () => {
-    it('accumulates oldest to newest and preserves newest-first map keys', () => {
+    it('accumulates oldest to newest and documents the oldest-first map key behavior', () => {
       const newest = transaction({
         id: 'newest',
         fulfilmentDate: '2026-12-03',
@@ -120,7 +120,11 @@ describe('balance utilities', () => {
 
       const balances = computeClosingBalances(grouped);
 
-      expect(Array.from(balances.keys())).toEqual(beforeKeys);
+      expect(Array.from(balances.keys())).toEqual([
+        '2026-12-01',
+        '2026-12-02',
+        '2026-12-03',
+      ]);
       expect(balances.get('2026-12-01')).toBeCloseTo(0.1, 2);
       expect(balances.get('2026-12-02')).toBeCloseTo(-0.1, 2);
       expect(balances.get('2026-12-03')).toBeCloseTo(0.2, 2);

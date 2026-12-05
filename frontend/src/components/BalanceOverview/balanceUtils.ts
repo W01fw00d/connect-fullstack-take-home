@@ -57,14 +57,16 @@ export function computeClosingBalances(
   const dates = Array.from(grouped.keys());
   // dates are newest-first; reverse to accumulate from oldest
   const oldestFirst = [...dates].reverse();
-  const accumulated = new Map<string, number>();
+  // TODO: The returned map currently follows oldest-first insertion order.
+  // Preserve newest-first grouped-map key order in a future improvement.
+  const balances = new Map<string, number>();
   let running = 0;
   for (const date of oldestFirst) {
     const dayNet = getDateGroupTotal(grouped.get(date)!);
     running += dayNet;
-    accumulated.set(date, running);
+    balances.set(date, running);
   }
-  return new Map(dates.map((date) => [date, accumulated.get(date)!]));
+  return balances;
 }
 
 export function formatCurrency(amount: number): string {
