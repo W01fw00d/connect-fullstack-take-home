@@ -39,7 +39,10 @@ describe('balance utilities', () => {
   describe('groupTransactionsByDate', () => {
     it('groups exact dates, preserves same-date order, and leaves input unchanged', () => {
       const first = transaction({ id: 'first', fulfilmentDate: '2026-12-03' });
-      const second = transaction({ id: 'second', fulfilmentDate: '2026-12-02' });
+      const second = transaction({
+        id: 'second',
+        fulfilmentDate: '2026-12-02',
+      });
       const third = transaction({ id: 'third', fulfilmentDate: '2026-12-03' });
       const input = [first, second, third];
       const before = input.map((entry) => ({ ...entry }));
@@ -64,7 +67,12 @@ describe('balance utilities', () => {
         netAmount: number;
         expected: number;
       }> = [
-        { type: 'ORDER', status: 'COMPLETED', netAmount: 12.34, expected: 12.34 },
+        {
+          type: 'ORDER',
+          status: 'COMPLETED',
+          netAmount: 12.34,
+          expected: 12.34,
+        },
         { type: 'OTHER', status: 'RECEIVED', netAmount: 8.5, expected: 8.5 },
         { type: 'PAYIN', status: 'PAID', netAmount: 20, expected: -20 },
         { type: 'PAYOUT', status: 'PAID', netAmount: 30, expected: -30 },
@@ -90,7 +98,7 @@ describe('balance utilities', () => {
   });
 
   describe('computeClosingBalances', () => {
-    it('accumulates oldest to newest and documents the oldest-first map key behavior', () => {
+    it('accumulates oldest to newest', () => {
       const newest = transaction({
         id: 'newest',
         fulfilmentDate: '2026-12-03',

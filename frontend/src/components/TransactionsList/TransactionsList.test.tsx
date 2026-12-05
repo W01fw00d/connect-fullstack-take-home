@@ -1,15 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { TransactionEntry } from '../../types/transaction';
-import {
-  formatCurrency,
-  formatDate,
-} from '../BalanceOverview/balanceUtils';
+import { formatCurrency, formatDate } from '../BalanceOverview/balanceUtils';
 import { TransactionsList } from './TransactionsList';
 
-function transaction(
-  overrides: Partial<TransactionEntry>,
-): TransactionEntry {
+function transaction(overrides: Partial<TransactionEntry>): TransactionEntry {
   return {
     id: 'tx-1',
     type: 'ORDER',
@@ -67,7 +62,11 @@ describe('TransactionsList', () => {
 
     expect(newestHeader).not.toBeNull();
     expect(oldestHeader).not.toBeNull();
-    expect(within(newestHeader!).getByText(formatCurrency(-10))).toBeInTheDocument();
-    expect(within(oldestHeader!).getByText(formatCurrency(10))).toBeInTheDocument();
+    expect(
+      within(newestHeader!).getByText(formatCurrency(-10)),
+    ).toBeInTheDocument();
+    expect(
+      within(oldestHeader!).getByText(formatCurrency(10)),
+    ).toBeInTheDocument();
   });
 });
