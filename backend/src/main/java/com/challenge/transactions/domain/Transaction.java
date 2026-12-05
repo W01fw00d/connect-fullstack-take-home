@@ -112,6 +112,7 @@ public class Transaction {
     public void setSourceId(String sourceId) { this.sourceId = sourceId; }
 
     public ReferenceType getReferenceType() { return referenceType; }
+    /* TODO: not used by Upsert? (potential bug) */
     public void setReferenceType(ReferenceType referenceType) { this.referenceType = referenceType; }
 
     public String getReferenceId() { return referenceId; }

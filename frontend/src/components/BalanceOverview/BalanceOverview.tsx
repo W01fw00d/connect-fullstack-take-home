@@ -20,6 +20,9 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
 
   const { data, isLoading } = useTransactions(supplierId, filter);
 
+  // TODO: is this useMemo necessary?
+  // The hook could just return transactions directly, instead of the whole data
+  // If we remove this use Memo, do the App still work?
   const transactions = useMemo(() => data?.transactions ?? [], [data]);
 
   const handleTransactionClick = useCallback((tx: TransactionEntry) => {
@@ -35,7 +38,7 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
       <div className={styles.heading}>Balance Overview</div>
 
       <FilterTabs activeFilter={filter} onFilterChange={setFilter} />
-
+      {/* TODO: use Suspense? */}
       {isLoading && <div className={styles.state}>Loading transactions...</div>}
 
       {!isLoading && (
