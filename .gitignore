@@ -26,3 +26,10 @@
 
 # Logs
 *.log
+
+# local
+notes.md
+
+# AI Agents
+.agents
+skills-lock.json
