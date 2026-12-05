@@ -7,6 +7,7 @@ This file defines the order in which the tasks in [README.md](../README.md) shou
 1. **[Task 3: Tests (frontend and backend)](../README.md#task-3--tests)**
    - Add tests for the existing functionality first.
    - This provides a baseline for detecting regressions in later changes.
+   - This also enables a Test-Driven Development (TDD) approach for next tasks.
    - Use the tests to document important behavior and critical edge cases.
 
 2. **[Task 2: Bug fix (backend)](../README.md#task-2--find-and-fix-the-bug)**
