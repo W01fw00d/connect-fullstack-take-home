@@ -14,3 +14,7 @@ AI agent tools were used in most steps of the software development lifecycle to 
 ## Skills sources
 
 https://github.com/mattpocock/skills (planning and implementation)
+
+## Other tools
+
+`CodeRabbit`: used in GitHub PRs for AI assisted code review
