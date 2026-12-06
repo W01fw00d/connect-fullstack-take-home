@@ -71,4 +71,4 @@ With the buggy lookup, the ORDER is missing and only the PAYOUT exists. The orig
 
 At the time of reproduction, the upsert lookup used `sourceId` alone, although the webhook event also includes `transactionType`. A matching ID from another transaction type therefore selected and overwrote the wrong row.
 
-The proposed behavior and its trade-offs are recorded in [ADR 0002](../adr/0002-webhook-upsert-identity.md).
+The proposed behavior and its trade-offs are recorded in [ADR 0002](../adr/0002-task-2-webhook-upsert-identity.md).
