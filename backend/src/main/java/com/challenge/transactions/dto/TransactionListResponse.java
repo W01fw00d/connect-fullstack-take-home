@@ -4,10 +4,8 @@ import java.util.List;
 
 public record TransactionListResponse(
         List<TransactionEntryDto> transactions,
-        int number,
+        int page,
         int size,
         long totalElements,
-        int totalPages,
-        boolean first,
-        boolean last
+        int totalPages
 ) {}
