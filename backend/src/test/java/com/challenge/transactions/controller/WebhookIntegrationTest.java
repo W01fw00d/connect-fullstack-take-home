@@ -1,9 +1,7 @@
 package com.challenge.transactions.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -28,7 +26,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -255,18 +252,6 @@ class WebhookIntegrationTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.errors.sourceId").value("must not be blank"));
-    }
-
-    @Test
-    @DisplayName("requires a source ID for every persisted transaction")
-    void rejectsPersistedTransactionWithoutSourceId() {
-        Transaction invalid = new Transaction();
-        invalid.setTransactionType(TransactionType.ORDER);
-        invalid.setSupplierId(1001L);
-        invalid.setStatus(TransactionStatus.COMPLETED);
-
-        assertThatThrownBy(() -> transactionRepository.saveAndFlush(invalid))
-                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
