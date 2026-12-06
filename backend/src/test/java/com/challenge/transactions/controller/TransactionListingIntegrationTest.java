@@ -35,6 +35,140 @@ class TransactionListingIntegrationTest {
     private TransactionRepository transactionRepository;
 
     @Test
+    @DisplayName("returns the first ten transactions with pagination metadata")
+    void returnsFirstPageWithPaginationMetadata() throws Exception {
+        for (int index = 1; index <= 12; index++) {
+            transactionRepository.save(transaction(
+                    "page-" + index,
+                    1001L,
+                    TransactionType.ORDER,
+                    TransactionStatus.COMPLETED,
+                    LocalDate.parse("2026-03-" + String.format("%02d", index))));
+        }
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
+                        .param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions.length()").value(10))
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(10))
+                .andExpect(jsonPath("$.totalElements").value(12))
+                .andExpect(jsonPath("$.totalPages").value(2));
+    }
+
+    @Test
+    @DisplayName("returns second and out-of-range pages with correct metadata")
+    void returnsSecondAndOutOfRangePages() throws Exception {
+        for (int index = 1; index <= 12; index++) {
+            transactionRepository.save(transaction(
+                    "page-" + index,
+                    1001L,
+                    TransactionType.ORDER,
+                    TransactionStatus.COMPLETED,
+                    LocalDate.parse("2026-04-" + String.format("%02d", index))));
+        }
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
+                        .param("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions.length()").value(2))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(10))
+                .andExpect(jsonPath("$.totalElements").value(12))
+                .andExpect(jsonPath("$.totalPages").value(2));
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
+                        .param("page", "99"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions.length()").value(0))
+                .andExpect(jsonPath("$.page").value(99))
+                .andExpect(jsonPath("$.size").value(10))
+                .andExpect(jsonPath("$.totalElements").value(12))
+                .andExpect(jsonPath("$.totalPages").value(2));
+    }
+
+    @Test
+    @DisplayName("rejects a negative page")
+    void rejectsNegativePage() throws Exception {
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
+                        .param("page", "-1"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("composes pagination with supplier type status and inclusive date filters")
+    void combinesPaginationWithFilters() throws Exception {
+        for (int index = 1; index <= 12; index++) {
+            transactionRepository.save(transaction(
+                    "matching-" + index,
+                    1001L,
+                    TransactionType.ORDER,
+                    index % 2 == 0 ? TransactionStatus.COMPLETED : TransactionStatus.FAILED,
+                    LocalDate.parse("2026-05-" + String.format("%02d", index))));
+        }
+        transactionRepository.save(transaction(
+                "wrong-supplier",
+                2002L,
+                TransactionType.ORDER,
+                TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-05-12")));
+        transactionRepository.save(transaction(
+                "wrong-type",
+                1001L,
+                TransactionType.PAYOUT,
+                TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-05-12")));
+        transactionRepository.save(transaction(
+                "wrong-status",
+                1001L,
+                TransactionType.ORDER,
+                TransactionStatus.FAILED,
+                LocalDate.parse("2026-05-12")));
+        transactionRepository.save(transaction(
+                "outside-range",
+                1001L,
+                TransactionType.ORDER,
+                TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-05-20")));
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
+                        .param("page", "0")
+                        .param("type", "ORDER")
+                        .param("status", "COMPLETED")
+                        .param("fromDate", "2026-05-02")
+                        .param("toDate", "2026-05-12"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions.length()").value(6))
+                .andExpect(jsonPath("$.totalElements").value(6))
+                .andExpect(jsonPath("$.totalPages").value(1));
+    }
+
+    @Test
+    @DisplayName("preserves descending fulfilment date and descending ID order across page boundaries")
+    void preservesOrderingAcrossPageBoundaries() throws Exception {
+        for (int index = 1; index <= 12; index++) {
+            transactionRepository.save(transaction(
+                    "order-" + index,
+                    1001L,
+                    TransactionType.ORDER,
+                    TransactionStatus.COMPLETED,
+                    LocalDate.parse("2026-06-" + String.format("%02d", index))));
+        }
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
+                        .param("page", "0"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions[0].id").value("order-12"))
+                .andExpect(jsonPath("$.transactions[9].id").value("order-3"));
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
+                        .param("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions[0].id").value("order-2"))
+                .andExpect(jsonPath("$.transactions[1].id").value("order-1"));
+    }
+
+    @Test
     @DisplayName("lists only the requested supplier's transactions with ISO fulfilment dates")
     void listsOnlyRequestedSupplierTransactionsWithIsoFulfilmentDates() throws Exception {
         transactionRepository.save(transaction(
