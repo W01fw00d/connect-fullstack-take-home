@@ -33,7 +33,6 @@ export function TransactionsList({
   return (
     <div className={styles.list}>
       {Array.from(grouped.entries()).map(([date, group]) => (
-        /* TODO: is data a unique enough key? */
         <div key={date} className={styles.dateGroup}>
           <div className={styles.dateHeader}>
             <span className={styles.dateLabel}>{formatDate(date)}</span>
