@@ -31,7 +31,7 @@ public class Transaction {
     @Column(name = "supplier_id", nullable = false)
     private Long supplierId;
 
-    @Column(name = "source_id")
+    @Column(name = "source_id", nullable = false)
     private String sourceId;
 
     @Enumerated(EnumType.STRING)

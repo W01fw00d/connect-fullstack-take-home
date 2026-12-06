@@ -2,7 +2,7 @@ CREATE TABLE transactions (
     id              VARCHAR(36)    PRIMARY KEY,
     transaction_type VARCHAR(20)   NOT NULL,
     supplier_id     BIGINT         NOT NULL,
-    source_id       VARCHAR(255),
+    source_id       VARCHAR(255)   NOT NULL,
     reference_type  VARCHAR(30),
     reference_id    VARCHAR(255),
     reference       VARCHAR(255),
