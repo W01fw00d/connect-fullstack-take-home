@@ -2,7 +2,9 @@ package com.challenge.transactions.service;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import com.challenge.transactions.domain.Transaction;
@@ -38,11 +40,26 @@ public class TransactionService {
 
     public Transaction upsertFromWebhook(WebhookEventDto event) {
         TransactionType type = TransactionType.valueOf(event.transactionType());
+        Optional<Transaction> existing = repository.findByTransactionTypeAndSourceId(type, event.sourceId());
+        Transaction transaction = existing.orElseGet(Transaction::new);
+        applyWebhookSnapshot(transaction, event, type);
 
-        Transaction transaction = repository
-                .findBySourceId(event.sourceId())
-                .orElseGet(Transaction::new);
+        try {
+            return repository.saveAndFlush(transaction);
+        } catch (DataIntegrityViolationException exception) {
+            if (existing.isPresent()) {
+                throw exception;
+            }
 
+            Transaction concurrentlyCreated = repository
+                    .findByTransactionTypeAndSourceId(type, event.sourceId())
+                    .orElseThrow(() -> exception);
+            applyWebhookSnapshot(concurrentlyCreated, event, type);
+            return repository.saveAndFlush(concurrentlyCreated);
+        }
+    }
+
+    private void applyWebhookSnapshot(Transaction transaction, WebhookEventDto event, TransactionType type) {
         transaction.setTransactionType(type);
         transaction.setSupplierId(event.supplierId());
         transaction.setSourceId(event.sourceId());
@@ -59,7 +76,5 @@ public class TransactionService {
         transaction.setFulfilmentDate(event.fulfilmentDate() != null ? LocalDate.parse(event.fulfilmentDate()) : null);
         transaction.setPayAtVenue(event.payAtVenue());
         transaction.setNewCustomer(event.newCustomer());
-
-        return repository.save(transaction);
     }
 }

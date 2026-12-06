@@ -12,9 +12,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "transactions")
+@Table(name = "transactions", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_transactions_type_source", columnNames = {"transaction_type", "source_id"})
+})
 public class Transaction {
 
     @Id
@@ -28,7 +31,7 @@ public class Transaction {
     @Column(name = "supplier_id", nullable = false)
     private Long supplierId;
 
-    @Column(name = "source_id")
+    @Column(name = "source_id", nullable = false)
     private String sourceId;
 
     @Enumerated(EnumType.STRING)

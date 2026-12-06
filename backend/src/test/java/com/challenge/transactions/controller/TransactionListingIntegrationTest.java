@@ -141,6 +141,7 @@ class TransactionListingIntegrationTest {
         transaction.setId(id);
         transaction.setTransactionType(type);
         transaction.setSupplierId(supplierId);
+        transaction.setSourceId(id);
         transaction.setStatus(status);
         transaction.setFulfilmentDate(fulfilmentDate);
         return transaction;

@@ -1,7 +1,11 @@
 package com.challenge.transactions.controller;
 
 import java.net.URI;
+import java.util.Map;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,7 +27,17 @@ public class WebhookController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> handleWebhook(@RequestBody WebhookEventDto event) {
+    public ResponseEntity<?> handleWebhook(@RequestBody WebhookEventDto event) {
+        if (event.sourceId() == null || event.sourceId().isBlank()) {
+            ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                    HttpStatus.BAD_REQUEST,
+                    "Webhook sourceId must not be blank.");
+            problem.setProperty("errors", Map.of("sourceId", "must not be blank"));
+            return ResponseEntity.badRequest()
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                    .body(problem);
+        }
+
         Transaction transaction = transactionService.upsertFromWebhook(event);
         return ResponseEntity.created(URI.create("/api/suppliers/" + transaction.getSupplierId() + "/transactions")).build();
     }
