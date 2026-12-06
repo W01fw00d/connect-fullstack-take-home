@@ -3,7 +3,10 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchTransactions } from '../api/transactions';
-import type { TransactionFilter } from '../types/transaction';
+import type {
+  TransactionFilter,
+  TransactionListResponse,
+} from '../types/transaction';
 import { useTransactions } from './useTransactions';
 
 vi.mock('../api/transactions', () => ({
@@ -176,6 +179,74 @@ describe('useTransactions', () => {
     });
     await waitFor(() => expect(result.current.data?.page).toBe(1));
     expect(result.current.isFetching).toBe(false);
+  });
+
+  it('keeps previous data while supplier and filter results are loading', async () => {
+    let resolveSalesFilter:
+      ((response: TransactionListResponse) => void) | undefined;
+    let resolveNewSupplier:
+      ((response: TransactionListResponse) => void) | undefined;
+    mockFetchTransactions.mockImplementation(({ supplierId, type }) => {
+      if (supplierId === 1001 && type === undefined) {
+        return Promise.resolve({
+          ...emptyPage,
+          totalElements: 10,
+          totalPages: 1,
+        });
+      }
+      if (supplierId === 1001) {
+        return new Promise((resolve) => {
+          resolveSalesFilter = resolve;
+        });
+      }
+      return new Promise((resolve) => {
+        resolveNewSupplier = resolve;
+      });
+    });
+
+    const initialProps: {
+      supplierId: number;
+      filter: TransactionFilter;
+      page: number;
+    } = { supplierId: 1001, filter: 'all', page: 0 };
+    const { result, rerender } = renderHook(
+      ({ supplierId, filter, page }) =>
+        useTransactions(supplierId, filter, page),
+      {
+        initialProps,
+        wrapper: createWrapper(),
+      },
+    );
+
+    await waitFor(() => expect(result.current.data?.totalElements).toBe(10));
+    rerender({ supplierId: 1001, filter: 'sales', page: 0 });
+
+    expect(result.current.isFetching).toBe(true);
+    expect(result.current.data?.totalElements).toBe(10);
+
+    await act(async () => {
+      resolveSalesFilter?.({
+        ...emptyPage,
+        totalElements: 20,
+        totalPages: 2,
+      });
+    });
+    await waitFor(() => expect(result.current.data?.totalElements).toBe(20));
+    await waitFor(() => expect(result.current.isFetching).toBe(false));
+
+    rerender({ supplierId: 1002, filter: 'sales', page: 0 });
+
+    expect(result.current.isFetching).toBe(true);
+    expect(result.current.data?.totalElements).toBe(20);
+
+    await act(async () => {
+      resolveNewSupplier?.({
+        ...emptyPage,
+        totalElements: 30,
+        totalPages: 3,
+      });
+    });
+    await waitFor(() => expect(result.current.data?.totalElements).toBe(30));
   });
 
   it('exposes loading until the network request succeeds', async () => {

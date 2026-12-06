@@ -25,11 +25,7 @@ export function useTransactions(
     queryKey: ['transactions', supplierId, filter, page],
     queryFn: ({ signal }) =>
       fetchTransactions({ supplierId, type, page, signal }),
-    placeholderData: (previousData, previousQuery) =>
-      previousQuery?.queryKey[1] === supplierId &&
-      previousQuery.queryKey[2] === filter
-        ? previousData
-        : undefined,
+    placeholderData: (previousData) => previousData,
     refetchOnWindowFocus: false,
   });
 }

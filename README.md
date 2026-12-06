@@ -74,6 +74,10 @@ Query parameters:
 | `status`   | `COMPLETED\|CANCELLED\|FAILED\|...` | Filter by status           |
 | `fromDate` | `YYYY-MM-DD`                        | Start date filter          |
 | `toDate`   | `YYYY-MM-DD`                        | End date filter            |
+| `page`     | integer                             | Zero-based page (default: 0) |
+
+Each response includes pagination metadata: `page`, `size`, `totalElements`,
+and `totalPages`. Pages contain at most 10 transactions.
 
 Example:
 ```bash
