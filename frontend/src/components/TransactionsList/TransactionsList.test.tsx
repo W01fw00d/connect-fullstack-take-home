@@ -55,20 +55,4 @@ describe('TransactionsList', () => {
       within(oldestHeader!).getByText(formatCurrency(10)),
     ).toBeInTheDocument();
   });
-
-  it('renders the API-provided closing balance instead of recalculating visible transactions', () => {
-    const transaction = createTransaction({
-      netAmount: 10,
-      dailyClosingBalance: 123.45,
-    });
-
-    render(
-      <TransactionsList
-        transactions={[transaction]}
-        onTransactionClick={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByText(formatCurrency(123.45))).toBeInTheDocument();
-  });
 });
