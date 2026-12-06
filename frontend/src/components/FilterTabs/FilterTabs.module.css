@@ -12,4 +12,9 @@
   font-size: 14px;
   font-family: var(--font-family);
   white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:disabled {
+  cursor: default;
 }

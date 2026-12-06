@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTransaction } from '../../test/fixtures/transaction';
 import { useTransactions } from '../../hooks/useTransactions';
@@ -10,6 +10,32 @@ vi.mock('../../hooks/useTransactions', () => ({
 
 const mockUseTransactions = vi.mocked(useTransactions);
 
+function makeQueryResult(
+  transactions: ReturnType<typeof createTransaction>[] = [],
+  options: {
+    page?: number;
+    totalPages?: number;
+    isLoading?: boolean;
+    isFetching?: boolean;
+    isError?: boolean;
+  } = {},
+) {
+  const { page = 0, totalPages = 1, isLoading, isFetching, isError } = options;
+
+  return {
+    data: {
+      transactions,
+      page,
+      size: 10,
+      totalElements: transactions.length,
+      totalPages,
+    },
+    isLoading: isLoading ?? false,
+    isFetching: isFetching ?? false,
+    isError: isError ?? false,
+  } as unknown as ReturnType<typeof useTransactions>;
+}
+
 describe('BalanceOverview', () => {
   afterEach(() => {
     vi.resetAllMocks();
@@ -19,6 +45,7 @@ describe('BalanceOverview', () => {
     mockUseTransactions.mockReturnValue({
       data: undefined,
       isLoading: true,
+      isFetching: true,
       isError: false,
     } as unknown as ReturnType<typeof useTransactions>);
 
@@ -36,6 +63,7 @@ describe('BalanceOverview', () => {
 
     render(<BalanceOverview supplierId={1001} />);
 
+    expect(screen.getByText('No transactions found.')).toBeInTheDocument();
     expect(screen.queryByText('Appointment')).not.toBeInTheDocument();
     expect(screen.queryByText('Payout')).not.toBeInTheDocument();
   });
@@ -70,6 +98,143 @@ describe('BalanceOverview', () => {
     render(<BalanceOverview supplierId={1001} />);
     fireEvent.click(screen.getByText('Payouts'));
 
-    expect(mockUseTransactions).toHaveBeenLastCalledWith(1001, 'payouts');
+    expect(mockUseTransactions).toHaveBeenLastCalledWith(1001, 'payouts', 0);
+  });
+
+  it('navigates transaction pages and resets to page zero when the filter changes', () => {
+    mockUseTransactions.mockReturnValue({
+      data: {
+        transactions: [],
+        page: 0,
+        size: 10,
+        totalElements: 25,
+        totalPages: 3,
+      },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useTransactions>);
+
+    render(<BalanceOverview supplierId={1001} />);
+
+    const pagination = screen.getByRole('navigation', {
+      name: 'Transaction pagination',
+    });
+    expect(
+      within(pagination).getByRole('button', { name: 'Page 1' }),
+    ).toHaveAttribute('aria-current', 'page');
+    expect(
+      within(pagination).getByRole('button', { name: 'Previous page' }),
+    ).toBeDisabled();
+
+    fireEvent.click(
+      within(pagination).getByRole('button', { name: 'Next page' }),
+    );
+    expect(mockUseTransactions).toHaveBeenLastCalledWith(1001, 'all', 1);
+    fireEvent.click(screen.getByText('All'));
+    expect(mockUseTransactions).toHaveBeenLastCalledWith(1001, 'all', 1);
+    fireEvent.click(within(pagination).getByRole('button', { name: 'Page 3' }));
+    expect(mockUseTransactions).toHaveBeenLastCalledWith(1001, 'all', 2);
+    expect(
+      within(pagination).getByRole('button', { name: 'Next page' }),
+    ).toBeDisabled();
+
+    fireEvent.click(screen.getByText('Payouts'));
+    expect(mockUseTransactions).toHaveBeenLastCalledWith(1001, 'payouts', 0);
+  });
+
+  it('resets to page zero when the supplier changes', () => {
+    mockUseTransactions.mockReturnValue(makeQueryResult([], { totalPages: 4 }));
+
+    const { rerender } = render(<BalanceOverview supplierId={1001} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Page 2' }));
+
+    rerender(<BalanceOverview supplierId={2002} />);
+    expect(mockUseTransactions).toHaveBeenLastCalledWith(2002, 'all', 0);
+
+    rerender(<BalanceOverview supplierId={1001} />);
+    expect(mockUseTransactions).toHaveBeenLastCalledWith(1001, 'all', 0);
+  });
+
+  it('keeps page numbers bounded and marks the active page accessibly', () => {
+    mockUseTransactions.mockReturnValue(
+      makeQueryResult([], { totalPages: 30 }),
+    );
+
+    render(<BalanceOverview supplierId={1001} />);
+
+    const pagination = screen.getByRole('navigation', {
+      name: 'Transaction pagination',
+    });
+    for (let page = 0; page < 15; page += 1) {
+      fireEvent.click(
+        within(pagination).getByRole('button', { name: 'Next page' }),
+      );
+    }
+
+    expect(
+      within(pagination).getByRole('button', { name: 'Page 16' }),
+    ).toHaveAttribute('aria-current', 'page');
+    expect(
+      within(pagination).getByRole('button', { name: 'Page 30' }),
+    ).toBeInTheDocument();
+    expect(
+      within(pagination).queryByRole('button', { name: 'Page 10' }),
+    ).not.toBeInTheDocument();
+    expect(within(pagination).getAllByRole('button')).toHaveLength(7);
+    expect(within(pagination).getAllByText('...')).toHaveLength(2);
+  });
+
+  it('keeps the previous page visible while loading and replaces it on success', () => {
+    const previousPageTransaction = createTransaction({
+      reference: 'Previous page appointment',
+    });
+    const nextPageTransaction = createTransaction({
+      id: 'tx-2',
+      reference: 'Next page appointment',
+    });
+    let pageRequestPending = false;
+    mockUseTransactions.mockImplementation((_supplierId, _filter, page) =>
+      makeQueryResult(
+        pageRequestPending && page > 0
+          ? [previousPageTransaction]
+          : [page === 0 ? previousPageTransaction : nextPageTransaction],
+        {
+          page,
+          totalPages: 3,
+          isFetching: pageRequestPending && page > 0,
+        },
+      ),
+    );
+
+    const { rerender } = render(<BalanceOverview supplierId={1001} />);
+    pageRequestPending = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+
+    expect(screen.getByText('Previous page appointment')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Loading transactions...',
+    );
+    expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite');
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Page 1' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Payouts' })).toBeDisabled();
+
+    pageRequestPending = false;
+    rerender(<BalanceOverview supplierId={1001} />);
+
+    expect(screen.getByText('Next page appointment')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Previous page appointment'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows a clear error state when a transaction request fails', () => {
+    mockUseTransactions.mockReturnValue(makeQueryResult([], { isError: true }));
+
+    render(<BalanceOverview supplierId={1001} />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Unable to load transactions. Please try again.',
+    );
   });
 });
