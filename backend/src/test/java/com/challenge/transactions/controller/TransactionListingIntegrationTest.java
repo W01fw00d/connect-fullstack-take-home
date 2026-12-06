@@ -47,7 +47,6 @@ class TransactionListingIntegrationTest {
         }
 
         mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
-                        .param("page", "0")
                         .param("size", "1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.transactions.length()").value(10))
