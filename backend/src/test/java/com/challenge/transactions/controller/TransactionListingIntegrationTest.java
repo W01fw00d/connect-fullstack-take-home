@@ -50,12 +50,10 @@ class TransactionListingIntegrationTest {
                         .param("size", "1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.transactions.length()").value(10))
-                .andExpect(jsonPath("$.number").value(0))
+                .andExpect(jsonPath("$.page").value(0))
                 .andExpect(jsonPath("$.size").value(10))
                 .andExpect(jsonPath("$.totalElements").value(12))
-                .andExpect(jsonPath("$.totalPages").value(2))
-                .andExpect(jsonPath("$.first").value(true))
-                .andExpect(jsonPath("$.last").value(false));
+                .andExpect(jsonPath("$.totalPages").value(2));
     }
 
     @Test
@@ -74,23 +72,19 @@ class TransactionListingIntegrationTest {
                         .param("page", "1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.transactions.length()").value(2))
-                .andExpect(jsonPath("$.number").value(1))
+                .andExpect(jsonPath("$.page").value(1))
                 .andExpect(jsonPath("$.size").value(10))
                 .andExpect(jsonPath("$.totalElements").value(12))
-                .andExpect(jsonPath("$.totalPages").value(2))
-                .andExpect(jsonPath("$.first").value(false))
-                .andExpect(jsonPath("$.last").value(true));
+                .andExpect(jsonPath("$.totalPages").value(2));
 
         mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
                         .param("page", "99"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.transactions.length()").value(0))
-                .andExpect(jsonPath("$.number").value(99))
+                .andExpect(jsonPath("$.page").value(99))
                 .andExpect(jsonPath("$.size").value(10))
                 .andExpect(jsonPath("$.totalElements").value(12))
-                .andExpect(jsonPath("$.totalPages").value(2))
-                .andExpect(jsonPath("$.first").value(false))
-                .andExpect(jsonPath("$.last").value(true));
+                .andExpect(jsonPath("$.totalPages").value(2));
     }
 
     @Test
@@ -146,9 +140,7 @@ class TransactionListingIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.transactions.length()").value(6))
                 .andExpect(jsonPath("$.totalElements").value(6))
-                .andExpect(jsonPath("$.totalPages").value(1))
-                .andExpect(jsonPath("$.first").value(true))
-                .andExpect(jsonPath("$.last").value(true));
+                .andExpect(jsonPath("$.totalPages").value(1));
     }
 
     @Test
