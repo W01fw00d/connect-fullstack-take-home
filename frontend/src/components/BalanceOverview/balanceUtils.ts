@@ -48,6 +48,9 @@ export function getDateGroupTotal(transactions: TransactionEntry[]): number {
   return transactions.reduce((sum, tx) => sum + balanceImpact(tx), 0);
 }
 
+// TODO: Potential bug
+// Chronological accumulation also makes the returned Map oldest-first, unlike grouped.
+// Input and output Maps follow a different order, is that expected?
 export function computeClosingBalances(
   grouped: Map<string, TransactionEntry[]>,
 ): Map<string, number> {
