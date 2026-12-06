@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
-  TransactionEntry,
   TransactionStatus,
   TransactionType,
 } from '../../types/transaction';
+import { createTransaction } from '../../test/fixtures/transaction';
 import {
   computeClosingBalances,
   formatCurrency,
@@ -13,24 +13,6 @@ import {
   groupTransactionsByDate,
 } from './balanceUtils';
 
-function transaction(
-  overrides: Partial<TransactionEntry> = {},
-): TransactionEntry {
-  return {
-    id: 'tx-1',
-    type: 'ORDER',
-    referenceId: 'ref-1',
-    reference: 'REF-1',
-    description: 'Test transaction',
-    amount: 10,
-    netAmount: 10,
-    feeAmount: 0,
-    status: 'COMPLETED',
-    fulfilmentDate: '2026-12-03',
-    ...overrides,
-  };
-}
-
 describe('balance utilities', () => {
   afterEach(() => {
     vi.useRealTimers();
@@ -38,12 +20,18 @@ describe('balance utilities', () => {
 
   describe('groupTransactionsByDate', () => {
     it('groups exact dates, preserves same-date order, and leaves input unchanged', () => {
-      const first = transaction({ id: 'first', fulfilmentDate: '2026-12-03' });
-      const second = transaction({
+      const first = createTransaction({
+        id: 'first',
+        fulfilmentDate: '2026-12-03',
+      });
+      const second = createTransaction({
         id: 'second',
         fulfilmentDate: '2026-12-02',
       });
-      const third = transaction({ id: 'third', fulfilmentDate: '2026-12-03' });
+      const third = createTransaction({
+        id: 'third',
+        fulfilmentDate: '2026-12-03',
+      });
       const input = [first, second, third];
       const before = input.map((entry) => ({ ...entry }));
       const groups = groupTransactionsByDate(input);
@@ -82,7 +70,7 @@ describe('balance utilities', () => {
       for (const testCase of cases) {
         expect(
           getDateGroupTotal([
-            transaction({
+            createTransaction({
               type: testCase.type,
               status: testCase.status,
               netAmount: testCase.netAmount,
@@ -99,17 +87,17 @@ describe('balance utilities', () => {
 
   describe('computeClosingBalances', () => {
     it('accumulates oldest to newest', () => {
-      const newest = transaction({
+      const newest = createTransaction({
         id: 'newest',
         fulfilmentDate: '2026-12-03',
         netAmount: 0.3,
       });
-      const oldest = transaction({
+      const oldest = createTransaction({
         id: 'oldest',
         fulfilmentDate: '2026-12-01',
         netAmount: 0.1,
       });
-      const middlePayout = transaction({
+      const middlePayout = createTransaction({
         id: 'middle',
         fulfilmentDate: '2026-12-02',
         type: 'PAYOUT',
@@ -147,12 +135,12 @@ describe('balance utilities', () => {
 
     it('includes same-day totals before setting a closing balance', () => {
       const grouped = new Map([
-        ['2026-12-02', [transaction({ netAmount: 5 })]],
+        ['2026-12-02', [createTransaction({ netAmount: 5 })]],
         [
           '2026-12-01',
           [
-            transaction({ id: 'one', netAmount: 1 }),
-            transaction({ id: 'two', netAmount: 2 }),
+            createTransaction({ id: 'one', netAmount: 1 }),
+            createTransaction({ id: 'two', netAmount: 2 }),
           ],
         ],
       ]);

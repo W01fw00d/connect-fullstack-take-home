@@ -1,24 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { TransactionEntry } from '../../types/transaction';
+import { createTransaction } from '../../test/fixtures/transaction';
 import { formatCurrency, formatDate } from '../BalanceOverview/balanceUtils';
 import { TransactionsList } from './TransactionsList';
-
-function transaction(overrides: Partial<TransactionEntry>): TransactionEntry {
-  return {
-    id: 'tx-1',
-    type: 'ORDER',
-    referenceId: 'ref-1',
-    reference: 'REF-1',
-    description: 'Test transaction',
-    amount: 10,
-    netAmount: 10,
-    feeAmount: 0,
-    status: 'COMPLETED',
-    fulfilmentDate: '2026-12-03',
-    ...overrides,
-  };
-}
 
 describe('TransactionsList', () => {
   afterEach(() => {
@@ -30,7 +14,7 @@ describe('TransactionsList', () => {
     vi.setSystemTime(new Date('2026-12-05T12:00:00'));
 
     const transactions = [
-      transaction({
+      createTransaction({
         id: 'newest',
         reference: 'Newest payout',
         type: 'PAYOUT',
@@ -38,7 +22,7 @@ describe('TransactionsList', () => {
         netAmount: 20,
         fulfilmentDate: '2026-12-04',
       }),
-      transaction({
+      createTransaction({
         id: 'oldest',
         reference: 'Oldest order',
         netAmount: 10,
