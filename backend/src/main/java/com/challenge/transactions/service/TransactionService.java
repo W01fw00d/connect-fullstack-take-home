@@ -33,7 +33,7 @@ public class TransactionService {
         this.repository = repository;
     }
 
-    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    @Transactional(readOnly = true, isolation = Isolation.SERIALIZABLE)
     public TransactionListResponse listTransactions(
             Long supplierId,
             TransactionType type,
