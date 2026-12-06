@@ -37,6 +37,21 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
             Pageable pageable);
 
     @Query("""
+        SELECT COUNT(t) FROM Transaction t
+        WHERE t.supplierId = :supplierId
+          AND (:type IS NULL OR t.transactionType = :type)
+          AND (:status IS NULL OR t.status = :status)
+          AND (:fromDate IS NULL OR t.fulfilmentDate >= :fromDate)
+          AND (:toDate IS NULL OR t.fulfilmentDate <= :toDate)
+        """)
+    long countTransactions(
+            @Param("supplierId") Long supplierId,
+            @Param("type") TransactionType type,
+            @Param("status") TransactionStatus status,
+            @Param("fromDate") LocalDate fromDate,
+            @Param("toDate") LocalDate toDate);
+
+    @Query("""
         SELECT new com.challenge.transactions.dto.DailyBalanceAggregate(
             t.fulfilmentDate,
             SUM(CASE

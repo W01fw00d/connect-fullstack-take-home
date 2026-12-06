@@ -9,6 +9,7 @@ import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,8 @@ import com.challenge.transactions.repository.TransactionRepository;
 @Service
 public class TransactionService {
 
+    private static final int PAGE_SIZE = 10;
+
     private final TransactionRepository repository;
 
     public TransactionService(TransactionRepository repository) {
@@ -41,7 +44,20 @@ public class TransactionService {
             LocalDate fromDate,
             LocalDate toDate,
             int page) {
-        Pageable pageable = PageRequest.of(page, 10);
+        Pageable pageable = PageRequest.of(page, PAGE_SIZE);
+        if (pageable.getOffset() > Integer.MAX_VALUE) {
+            Page<Transaction> emptyPage = new PageImpl<>(
+                    List.of(),
+                    pageable,
+                    repository.countTransactions(supplierId, type, status, fromDate, toDate));
+            return new TransactionListResponse(
+                    List.of(),
+                    emptyPage.getNumber(),
+                    emptyPage.getSize(),
+                    emptyPage.getTotalElements(),
+                    emptyPage.getTotalPages());
+        }
+
         Page<Transaction> result = repository.findTransactions(
                 supplierId, type, status, fromDate, toDate, pageable);
         Map<LocalDate, BigDecimal> closingBalances = new HashMap<>();

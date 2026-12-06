@@ -2,10 +2,12 @@ package com.challenge.transactions.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 import org.junit.jupiter.api.DisplayName;
@@ -15,6 +17,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Pageable;
 
 import com.challenge.transactions.domain.Transaction;
 import com.challenge.transactions.domain.TransactionStatus;
@@ -30,6 +33,28 @@ class TransactionServiceTest {
 
     @InjectMocks
     private TransactionService transactionService;
+
+    @Test
+    @DisplayName("returns filtered totals without querying content when page offset exceeds integer range")
+    void returnsFilteredTotalsForOffsetBeyondIntegerRange() {
+        LocalDate fromDate = LocalDate.parse("2026-01-01");
+        LocalDate toDate = LocalDate.parse("2026-01-31");
+        when(repository.countTransactions(
+                1001L, TransactionType.ORDER, TransactionStatus.COMPLETED, fromDate, toDate))
+                .thenReturn(11L);
+
+        var response = transactionService.listTransactions(
+                1001L, TransactionType.ORDER, TransactionStatus.COMPLETED, fromDate, toDate, 214748365);
+
+        assertThat(response.transactions()).isEmpty();
+        assertThat(response.page()).isEqualTo(214748365);
+        assertThat(response.size()).isEqualTo(10);
+        assertThat(response.totalElements()).isEqualTo(11);
+        assertThat(response.totalPages()).isEqualTo(2);
+        verify(repository, never()).findTransactions(
+                any(), any(), any(), any(), any(), any(Pageable.class));
+        verify(repository, never()).findDailyBalanceAggregates(any(), any(), any(), any(), any());
+    }
 
     @Test
     @DisplayName("recovers a concurrent insert race by updating the winning transaction")

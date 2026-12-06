@@ -90,6 +90,28 @@ class TransactionListingIntegrationTest {
     }
 
     @Test
+    @DisplayName("returns filtered totals for pages beyond the supported database offset")
+    void returnsFilteredTotalsForOffsetBeyondIntegerRange() throws Exception {
+        transactionRepository.save(transaction(
+                "matching-large-page", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-04-12")));
+        transactionRepository.save(transaction(
+                "non-matching-large-page", 1001L, TransactionType.PAYOUT, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-04-12")));
+
+        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
+                        .param("page", "214748365")
+                        .param("type", "ORDER")
+                        .param("status", "COMPLETED"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.transactions.length()").value(0))
+                .andExpect(jsonPath("$.page").value(214748365))
+                .andExpect(jsonPath("$.size").value(10))
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.totalPages").value(1));
+    }
+
+    @Test
     @DisplayName("rejects a negative page")
     void rejectsNegativePage() throws Exception {
         mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
