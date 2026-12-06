@@ -3,7 +3,6 @@ package com.challenge.transactions.controller;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -201,8 +200,8 @@ class TransactionListingIntegrationTest {
     }
 
     @Test
-    @DisplayName("calculates filtered balances from zero and leaves undated transactions unbalanced")
-    void calculatesFilteredBalancesAndLeavesUndatedTransactionsOut() throws Exception {
+    @DisplayName("calculates filtered balances from zero")
+    void calculatesFilteredBalancesFromZero() throws Exception {
         transactionRepository.save(transaction(
                 "before-range", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
                 LocalDate.parse("2026-08-01"), new BigDecimal("100.00")));
@@ -230,10 +229,6 @@ class TransactionListingIntegrationTest {
         transactionRepository.save(transaction(
                 "other-supplier", 2002L, TransactionType.ORDER, TransactionStatus.COMPLETED,
                 LocalDate.parse("2026-08-02"), new BigDecimal("50.00")));
-        transactionRepository.save(transaction(
-                "undated", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
-                null, new BigDecimal("100.00")));
-
         mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001)
                         .param("fromDate", "2026-08-02")
                         .param("toDate", "2026-08-03"))
@@ -264,12 +259,6 @@ class TransactionListingIntegrationTest {
                 .andExpect(jsonPath("$.transactions[?(@.id == 'next-day-order')].dailyClosingBalance")
                         .value(hasItem(15.00)));
 
-        mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.transactions[?(@.id == 'undated')].fulfilmentDate")
-                        .value(hasItem(nullValue())))
-                .andExpect(jsonPath("$.transactions[?(@.id == 'undated')].dailyClosingBalance")
-                        .value(hasItem(nullValue())));
     }
 
     @Test
@@ -278,7 +267,9 @@ class TransactionListingIntegrationTest {
         transactionRepository.save(transaction(
                 "supplier-one", 1001L, TransactionType.ORDER, TransactionStatus.COMPLETED,
                 LocalDate.parse("2026-03-10")));
-        transactionRepository.save(transaction("supplier-two", 2002L));
+        transactionRepository.save(transaction(
+                "supplier-two", 2002L, TransactionType.ORDER, TransactionStatus.COMPLETED,
+                LocalDate.parse("2026-03-11")));
 
         mockMvc.perform(get("/api/suppliers/{supplierId}/transactions", 1001))
                 .andExpect(status().isOk())
@@ -363,10 +354,6 @@ class TransactionListingIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.transactions[*].id")
                         .value(contains("later", "tie-z", "tie-a", "earlier")));
-    }
-
-    private Transaction transaction(String id, Long supplierId) {
-        return transaction(id, supplierId, TransactionType.ORDER, TransactionStatus.COMPLETED, null);
     }
 
     private Transaction transaction(

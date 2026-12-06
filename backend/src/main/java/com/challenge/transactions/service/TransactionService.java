@@ -55,9 +55,7 @@ public class TransactionService {
         List<TransactionEntryDto> dtos = result.getContent().stream()
                 .map(transaction -> TransactionEntryDto.from(
                         transaction,
-                        transaction.getFulfilmentDate() == null
-                                ? null
-                                : closingBalances.get(transaction.getFulfilmentDate())))
+                        closingBalances.get(transaction.getFulfilmentDate())))
                 .toList();
 
         return new TransactionListResponse(

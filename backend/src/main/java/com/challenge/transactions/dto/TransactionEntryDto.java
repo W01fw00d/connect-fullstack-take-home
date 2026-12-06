@@ -31,7 +31,7 @@ public record TransactionEntryDto(
                 t.getFeeAmount(),
                 t.getStatus().name(),
                 t.getPaymentMethod(),
-                t.getFulfilmentDate() != null ? t.getFulfilmentDate().toString() : null,
+                t.getFulfilmentDate().toString(),
                 t.isNewCustomer(),
                 dailyClosingBalance
         );

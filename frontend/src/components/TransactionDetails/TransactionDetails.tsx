@@ -56,10 +56,7 @@ export function TransactionDetails({
               <DetailRow label="Reference" value={transaction.reference} />
             )}
             <DetailRow label="Description" value={transaction.description} />
-            <DetailRow
-              label="Date"
-              value={transaction.fulfilmentDate ?? 'Undated'}
-            />
+            <DetailRow label="Date" value={transaction.fulfilmentDate} />
             <DetailRow
               label="Net Amount"
               value={formatCurrency(transaction.netAmount)}

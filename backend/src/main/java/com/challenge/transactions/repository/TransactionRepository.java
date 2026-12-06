@@ -50,7 +50,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
             END))
         FROM Transaction t
         WHERE t.supplierId = :supplierId
-          AND t.fulfilmentDate IS NOT NULL
           AND (:type IS NULL OR t.transactionType = :type)
           AND (:status IS NULL OR t.status = :status)
           AND (:fromDate IS NULL OR t.fulfilmentDate >= :fromDate)

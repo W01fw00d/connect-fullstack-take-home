@@ -71,26 +71,4 @@ describe('TransactionsList', () => {
 
     expect(screen.getByText(formatCurrency(123.45))).toBeInTheDocument();
   });
-
-  it('renders transactions without fulfilment dates in a separate undated section', () => {
-    const transaction = createTransaction({
-      reference: 'Undated transaction',
-      fulfilmentDate: null,
-      dailyClosingBalance: null,
-    });
-
-    render(
-      <TransactionsList
-        transactions={[transaction]}
-        onTransactionClick={vi.fn()}
-      />,
-    );
-
-    const undatedSection = screen.getByRole('region', {
-      name: 'Undated transactions',
-    });
-    expect(
-      within(undatedSection).getByText('Undated transaction'),
-    ).toBeInTheDocument();
-  });
 });
