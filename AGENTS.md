@@ -2,6 +2,10 @@
 
 - Give every test a readable, behavior-focused description in test output and source code; use JUnit `@DisplayName` for Java tests.
 
+## Frontend formatting
+
+- After changing files under `frontend/`, run `npm run format` from `frontend/`.
+
 ## Agent skills
 
 ### Issue tracker

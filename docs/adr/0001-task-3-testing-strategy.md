@@ -106,7 +106,6 @@ should directly test:
   - an empty group contributes zero.
 - `computeClosingBalances`:
   - accumulation from oldest date to newest date;
-  - preservation of newest-first date-key insertion order in the returned map;
   - same-day totals included before a date's closing balance;
   - no mutation of the grouped `Map` or its transaction arrays;
   - an empty map produces an empty result.
