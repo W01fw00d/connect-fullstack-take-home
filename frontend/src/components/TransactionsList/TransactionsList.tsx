@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import type { TransactionEntry } from '../../types/transaction';
 import {
   groupTransactionsByDate,
-  computeClosingBalances,
   formatCurrency,
   formatDate,
 } from '../BalanceOverview/balanceUtils';
@@ -25,9 +24,10 @@ export function TransactionsList({
     [transactions],
   );
 
-  const closingBalances = useMemo(
-    () => computeClosingBalances(grouped),
-    [grouped],
+  const undatedTransactions = useMemo(
+    () =>
+      transactions.filter((transaction) => transaction.fulfilmentDate === null),
+    [transactions],
   );
 
   return (
@@ -37,9 +37,11 @@ export function TransactionsList({
         <div key={date} className={styles.dateGroup}>
           <div className={styles.dateHeader}>
             <span className={styles.dateLabel}>{formatDate(date)}</span>
-            <span className={styles.dateTotal}>
-              {formatCurrency(closingBalances.get(date) ?? 0)}
-            </span>
+            {group[0].dailyClosingBalance !== null && (
+              <span className={styles.dateTotal}>
+                {formatCurrency(group[0].dailyClosingBalance)}
+              </span>
+            )}
           </div>
           <div className={styles.cards}>
             {group.map((tx) => (
@@ -52,6 +54,22 @@ export function TransactionsList({
           </div>
         </div>
       ))}
+      {undatedTransactions.length > 0 && (
+        <section aria-label="Undated transactions" className={styles.dateGroup}>
+          <div className={styles.dateHeader}>
+            <span className={styles.dateLabel}>Undated</span>
+          </div>
+          <div className={styles.cards}>
+            {undatedTransactions.map((transaction) => (
+              <TransactionCard
+                key={transaction.id}
+                transaction={transaction}
+                onClick={onTransactionClick}
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

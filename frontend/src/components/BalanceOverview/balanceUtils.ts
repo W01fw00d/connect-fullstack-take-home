@@ -25,6 +25,8 @@ export function groupTransactionsByDate(
 
   for (const tx of transactions) {
     const date = tx.fulfilmentDate;
+    if (date === null) continue;
+
     const existing = groups.get(date);
     if (existing) {
       existing.push(tx);

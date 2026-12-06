@@ -16,9 +16,10 @@ public record TransactionEntryDto(
         String status,
         String paymentMethod,
         String fulfilmentDate,
-        boolean newCustomer
+        boolean newCustomer,
+        BigDecimal dailyClosingBalance
 ) {
-    public static TransactionEntryDto from(Transaction t) {
+    public static TransactionEntryDto from(Transaction t, BigDecimal dailyClosingBalance) {
         return new TransactionEntryDto(
                 t.getId(),
                 t.getTransactionType().name(),
@@ -31,7 +32,8 @@ public record TransactionEntryDto(
                 t.getStatus().name(),
                 t.getPaymentMethod(),
                 t.getFulfilmentDate() != null ? t.getFulfilmentDate().toString() : null,
-                t.isNewCustomer()
+                t.isNewCustomer(),
+                dailyClosingBalance
         );
     }
 }

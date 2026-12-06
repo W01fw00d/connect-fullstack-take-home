@@ -21,12 +21,14 @@ describe('TransactionsList', () => {
         status: 'PAID',
         netAmount: 20,
         fulfilmentDate: '2026-12-04',
+        dailyClosingBalance: -10,
       }),
       createTransaction({
         id: 'oldest',
         reference: 'Oldest order',
         netAmount: 10,
         fulfilmentDate: '2026-12-03',
+        dailyClosingBalance: 10,
       }),
     ];
 
@@ -51,6 +53,44 @@ describe('TransactionsList', () => {
     ).toBeInTheDocument();
     expect(
       within(oldestHeader!).getByText(formatCurrency(10)),
+    ).toBeInTheDocument();
+  });
+
+  it('renders the API-provided closing balance instead of recalculating visible transactions', () => {
+    const transaction = createTransaction({
+      netAmount: 10,
+      dailyClosingBalance: 123.45,
+    });
+
+    render(
+      <TransactionsList
+        transactions={[transaction]}
+        onTransactionClick={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(formatCurrency(123.45))).toBeInTheDocument();
+  });
+
+  it('renders transactions without fulfilment dates in a separate undated section', () => {
+    const transaction = createTransaction({
+      reference: 'Undated transaction',
+      fulfilmentDate: null,
+      dailyClosingBalance: null,
+    });
+
+    render(
+      <TransactionsList
+        transactions={[transaction]}
+        onTransactionClick={vi.fn()}
+      />,
+    );
+
+    const undatedSection = screen.getByRole('region', {
+      name: 'Undated transactions',
+    });
+    expect(
+      within(undatedSection).getByText('Undated transaction'),
     ).toBeInTheDocument();
   });
 });

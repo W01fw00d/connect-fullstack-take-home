@@ -14,6 +14,7 @@ export function createTransaction(
     feeAmount: 0,
     status: 'COMPLETED',
     fulfilmentDate: '2026-12-03',
+    dailyClosingBalance: 10,
     ...overrides,
   };
 }

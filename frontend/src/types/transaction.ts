@@ -20,7 +20,8 @@ export type TransactionEntry = {
   feeAmount: number;
   status: TransactionStatus;
   paymentMethod?: string;
-  fulfilmentDate: string;
+  fulfilmentDate: string | null;
+  dailyClosingBalance: number | null;
   newCustomer?: boolean;
 };
 

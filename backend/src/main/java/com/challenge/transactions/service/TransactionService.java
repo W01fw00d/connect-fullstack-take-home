@@ -1,7 +1,10 @@
 package com.challenge.transactions.service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
@@ -9,10 +12,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.challenge.transactions.domain.Transaction;
 import com.challenge.transactions.domain.TransactionStatus;
 import com.challenge.transactions.domain.TransactionType;
+import com.challenge.transactions.dto.DailyBalanceAggregate;
 import com.challenge.transactions.dto.TransactionEntryDto;
 import com.challenge.transactions.dto.TransactionListResponse;
 import com.challenge.transactions.dto.WebhookEventDto;
@@ -27,6 +33,7 @@ public class TransactionService {
         this.repository = repository;
     }
 
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public TransactionListResponse listTransactions(
             Long supplierId,
             TransactionType type,
@@ -37,8 +44,20 @@ public class TransactionService {
         Pageable pageable = PageRequest.of(page, 10);
         Page<Transaction> result = repository.findTransactions(
                 supplierId, type, status, fromDate, toDate, pageable);
+        Map<LocalDate, BigDecimal> closingBalances = new HashMap<>();
+        BigDecimal runningBalance = BigDecimal.ZERO;
+        for (DailyBalanceAggregate aggregate : repository.findDailyBalanceAggregates(
+                supplierId, type, status, fromDate, toDate)) {
+            runningBalance = runningBalance.add(aggregate.netImpact());
+            closingBalances.put(aggregate.fulfilmentDate(), runningBalance);
+        }
+
         List<TransactionEntryDto> dtos = result.getContent().stream()
-                .map(TransactionEntryDto::from)
+                .map(transaction -> TransactionEntryDto.from(
+                        transaction,
+                        transaction.getFulfilmentDate() == null
+                                ? null
+                                : closingBalances.get(transaction.getFulfilmentDate())))
                 .toList();
 
         return new TransactionListResponse(
