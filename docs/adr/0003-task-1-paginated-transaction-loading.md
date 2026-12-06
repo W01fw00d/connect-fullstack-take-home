@@ -60,10 +60,9 @@ promise a snapshot of the result set across changing data.
   - A null `netAmount` contributes zero.
 - For this task, balance amounts are assumed to be in EUR. Cross-currency
   aggregation and conversion are out of scope.
-- Transactions without a fulfilment date remain in the response, are rendered
-  separately as undated, and have a null `dailyClosingBalance`. They do not
-  contribute to dated balances; do not substitute another date such as
-  `created`.
+- Transactions without a fulfilment date are outside the scope of this task.
+  This ADR defines no response, filtering, balance, or rendering behavior for
+  them, and does not specify a fallback date.
 - Fetch the transaction page and calculate balances using one grouped
   aggregate over the complete filtered result set, grouped by fulfilment date.
   Accumulate the daily totals from oldest to newest using `BigDecimal`, then
@@ -89,7 +88,7 @@ promise a snapshot of the result set across changing data.
 - A date group may be split across pages to preserve the 10-transaction limit.
   Repeat the normal date header and its API-provided closing balance on each
   page containing transactions for that date.
-- Render transactions without a fulfilment date separately as undated.
+- Handling transactions without a fulfilment date is out of scope.
 - When loading, show an explicit loading state and retain the existing
   repository error treatment.
 - Keep page and filter state in component/hook state. Do not add URL or
@@ -161,8 +160,7 @@ Backend MockMvc integration tests should cover:
 - The balance aggregation applies the same type, status, and date filters as
   the page, starts at zero for the filtered date range, and follows the
   documented impact rules, including failed payouts and null net amounts.
-- Transactions without a fulfilment date have a null `dailyClosingBalance`
-  and do not affect dated balances.
+- Transactions without a fulfilment date are outside the acceptance-test scope.
 
 Frontend Vitest/React Testing Library tests should cover:
 
@@ -173,6 +171,6 @@ Frontend Vitest/React Testing Library tests should cover:
 - Retaining previous page data while a new page loads.
 - Rendering the API-provided daily closing balance when a date group is split
   across pages, without recalculating it from the visible transactions.
-- Rendering transactions without a fulfilment date as undated.
+- Handling transactions without a fulfilment date is outside the test scope.
 - Loading and error states.
 - Pagination semantics and `aria-current="page"`.
