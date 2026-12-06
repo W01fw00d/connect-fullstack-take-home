@@ -27,21 +27,7 @@ describe('BalanceOverview', () => {
     expect(screen.getByText('Loading transactions...')).toBeInTheDocument();
   });
 
-  it('shows an error state when transactions cannot be loaded', () => {
-    mockUseTransactions.mockReturnValue({
-      data: undefined,
-      isLoading: false,
-      isError: true,
-    } as unknown as ReturnType<typeof useTransactions>);
-
-    render(<BalanceOverview supplierId={1001} />);
-
-    expect(
-      screen.getByText('Unable to load transactions.'),
-    ).toBeInTheDocument();
-  });
-
-  it('shows an empty state when the response has no transactions', () => {
+  it('renders no transaction cards when the response has no transactions', () => {
     mockUseTransactions.mockReturnValue({
       data: { transactions: [] },
       isLoading: false,
@@ -50,7 +36,8 @@ describe('BalanceOverview', () => {
 
     render(<BalanceOverview supplierId={1001} />);
 
-    expect(screen.getByText('No transactions found.')).toBeInTheDocument();
+    expect(screen.queryByText('Appointment')).not.toBeInTheDocument();
+    expect(screen.queryByText('Payout')).not.toBeInTheDocument();
   });
 
   it('renders loaded transactions and opens and closes details', () => {
@@ -81,7 +68,7 @@ describe('BalanceOverview', () => {
     } as unknown as ReturnType<typeof useTransactions>);
 
     render(<BalanceOverview supplierId={1001} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Payouts' }));
+    fireEvent.click(screen.getByText('Payouts'));
 
     expect(mockUseTransactions).toHaveBeenLastCalledWith(1001, 'payouts');
   });

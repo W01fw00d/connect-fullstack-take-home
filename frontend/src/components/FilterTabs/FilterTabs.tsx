@@ -13,14 +13,13 @@ export function FilterTabs({ activeFilter, onFilterChange }: FilterTabsProps) {
   return (
     <div className={styles.tabs}>
       {items.map((item) => (
-        <button
-          type="button"
+        <div
           key={item.value}
           className={`${styles.tab} ${activeFilter === item.value ? styles.active : ''}`}
           onClick={() => onFilterChange(item.value)}
         >
           {item.label}
-        </button>
+        </div>
       ))}
     </div>
   );
