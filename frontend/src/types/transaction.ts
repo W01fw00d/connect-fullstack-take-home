@@ -21,6 +21,7 @@ export type TransactionEntry = {
   status: TransactionStatus;
   paymentMethod?: string;
   fulfilmentDate: string;
+  dailyClosingBalance: number;
   newCustomer?: boolean;
 };
 

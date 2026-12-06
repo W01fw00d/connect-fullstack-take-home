@@ -21,12 +21,14 @@ describe('TransactionsList', () => {
         status: 'PAID',
         netAmount: 20,
         fulfilmentDate: '2026-12-04',
+        dailyClosingBalance: -10,
       }),
       createTransaction({
         id: 'oldest',
         reference: 'Oldest order',
         netAmount: 10,
         fulfilmentDate: '2026-12-03',
+        dailyClosingBalance: 10,
       }),
     ];
 

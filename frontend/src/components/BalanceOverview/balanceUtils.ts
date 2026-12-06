@@ -36,37 +36,6 @@ export function groupTransactionsByDate(
   return groups;
 }
 
-function balanceImpact(tx: TransactionEntry): number {
-  // Failed payouts never went through — no balance impact
-  if (tx.type === 'PAYOUT' && tx.status === 'FAILED') return 0;
-  // Payouts and paid invoices are money leaving the account
-  if (tx.type === 'PAYOUT' || tx.type === 'PAYIN') return -tx.netAmount;
-  return tx.netAmount;
-}
-
-export function getDateGroupTotal(transactions: TransactionEntry[]): number {
-  return transactions.reduce((sum, tx) => sum + balanceImpact(tx), 0);
-}
-
-// TODO: Potential bug
-// Chronological accumulation also makes the returned Map oldest-first, unlike grouped.
-// Input and output Maps follow a different order, is that expected?
-export function computeClosingBalances(
-  grouped: Map<string, TransactionEntry[]>,
-): Map<string, number> {
-  const dates = Array.from(grouped.keys());
-  // dates are newest-first; reverse to accumulate from oldest
-  const oldestFirst = [...dates].reverse();
-  const balances = new Map<string, number>();
-  let running = 0;
-  for (const date of oldestFirst) {
-    const dayNet = getDateGroupTotal(grouped.get(date)!);
-    running += dayNet;
-    balances.set(date, running);
-  }
-  return balances;
-}
-
 export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('en-IE', {
     style: 'currency',

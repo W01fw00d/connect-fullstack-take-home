@@ -1,15 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type {
-  TransactionStatus,
-  TransactionType,
-} from '../../types/transaction';
 import { createTransaction } from '../../test/fixtures/transaction';
 import {
-  computeClosingBalances,
   formatCurrency,
   formatDate,
   getBalanceFilterItems,
-  getDateGroupTotal,
   groupTransactionsByDate,
 } from './balanceUtils';
 
@@ -44,115 +38,6 @@ describe('balance utilities', () => {
 
     it('returns no groups for empty input', () => {
       expect(groupTransactionsByDate([]).size).toBe(0);
-    });
-  });
-
-  describe('getDateGroupTotal', () => {
-    it('applies the balance impact for each transaction type and status', () => {
-      const cases: Array<{
-        type: TransactionType;
-        status: TransactionStatus;
-        netAmount: number;
-        expected: number;
-      }> = [
-        {
-          type: 'ORDER',
-          status: 'COMPLETED',
-          netAmount: 12.34,
-          expected: 12.34,
-        },
-        { type: 'OTHER', status: 'RECEIVED', netAmount: 8.5, expected: 8.5 },
-        { type: 'PAYIN', status: 'PAID', netAmount: 20, expected: -20 },
-        { type: 'PAYOUT', status: 'PAID', netAmount: 30, expected: -30 },
-        { type: 'PAYOUT', status: 'FAILED', netAmount: 30, expected: 0 },
-      ];
-
-      for (const testCase of cases) {
-        expect(
-          getDateGroupTotal([
-            createTransaction({
-              type: testCase.type,
-              status: testCase.status,
-              netAmount: testCase.netAmount,
-            }),
-          ]),
-        ).toBeCloseTo(testCase.expected, 2);
-      }
-    });
-
-    it('returns zero for an empty group', () => {
-      expect(getDateGroupTotal([])).toBe(0);
-    });
-  });
-
-  describe('computeClosingBalances', () => {
-    it('accumulates oldest to newest', () => {
-      const newest = createTransaction({
-        id: 'newest',
-        fulfilmentDate: '2026-12-03',
-        netAmount: 0.3,
-      });
-      const oldest = createTransaction({
-        id: 'oldest',
-        fulfilmentDate: '2026-12-01',
-        netAmount: 0.1,
-      });
-      const middlePayout = createTransaction({
-        id: 'middle',
-        fulfilmentDate: '2026-12-02',
-        type: 'PAYOUT',
-        status: 'PAID',
-        netAmount: 0.2,
-      });
-      const grouped = new Map([
-        ['2026-12-03', [newest]],
-        ['2026-12-02', [middlePayout]],
-        ['2026-12-01', [oldest]],
-      ]);
-      const beforeKeys = Array.from(grouped.keys());
-      const beforeGroups = new Map(
-        Array.from(grouped, ([date, entries]) => [date, [...entries]]),
-      );
-
-      const balances = computeClosingBalances(grouped);
-
-      expect(Array.from(balances.keys())).toEqual([
-        '2026-12-01',
-        '2026-12-02',
-        '2026-12-03',
-      ]);
-      expect(balances.get('2026-12-01')).toBeCloseTo(0.1, 2);
-      expect(balances.get('2026-12-02')).toBeCloseTo(-0.1, 2);
-      expect(balances.get('2026-12-03')).toBeCloseTo(0.2, 2);
-      expect(Array.from(grouped.keys())).toEqual(beforeKeys);
-      expect(Array.from(beforeGroups.keys())).toEqual(
-        Array.from(grouped.keys()),
-      );
-      for (const [date, entries] of beforeGroups) {
-        expect(grouped.get(date)).toEqual(entries);
-      }
-    });
-
-    it('includes same-day totals before setting a closing balance', () => {
-      const grouped = new Map([
-        ['2026-12-02', [createTransaction({ netAmount: 5 })]],
-        [
-          '2026-12-01',
-          [
-            createTransaction({ id: 'one', netAmount: 1 }),
-            createTransaction({ id: 'two', netAmount: 2 }),
-          ],
-        ],
-      ]);
-
-      const balances = computeClosingBalances(grouped);
-
-      expect(balances.get('2026-12-01')).toBeCloseTo(3, 2);
-      expect(balances.get('2026-12-02')).toBeCloseTo(8, 2);
-    });
-
-    it('returns an empty map for empty input', () => {
-      expect(computeClosingBalances(new Map()).size).toBe(0);
     });
   });
 
