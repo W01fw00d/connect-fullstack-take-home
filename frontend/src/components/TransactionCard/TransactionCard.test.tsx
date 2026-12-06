@@ -7,8 +7,11 @@ describe('TransactionCard', () => {
   it.each([
     ['ORDER', 'COMPLETED', 'Appointment', 'Completed'],
     ['PAYOUT', 'PAID', 'Payout', 'Paid'],
+    ['PAYOUT', 'FAILED', 'Payout', 'Failed'],
     ['PAYIN', 'RECEIVED', 'Paid invoice', 'Received'],
     ['OTHER', 'REVERSED', 'Other', 'Reversed'],
+    ['ORDER', 'CANCELLED', 'Cancellation', 'Cancelled'],
+    ['PAYOUT', 'REFUNDED', 'Refund', 'Refunded'],
   ] as const)(
     'displays %s transaction %s as %s with %s status',
     (type, status, label, statusLabel) => {
