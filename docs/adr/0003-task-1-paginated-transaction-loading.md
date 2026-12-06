@@ -28,10 +28,12 @@ this Task 1 decision is made.
 - Reject a negative `page` value as HTTP 400.
 - Preserve the existing `transactions` array field.
 - Add pagination metadata to `TransactionListResponse`:
-  - `page`: zero-based current page number
+  - `number`: zero-based current page number
   - `size`: response page size
   - `totalElements`: total matching transactions
   - `totalPages`: total available pages
+  - `first`: whether this is the first page
+  - `last`: whether this is the last page
 - For a page number beyond the final page, return HTTP 200 with an empty
   `transactions` array and correct result metadata.
 - Keep all existing filters and the existing ordering:
