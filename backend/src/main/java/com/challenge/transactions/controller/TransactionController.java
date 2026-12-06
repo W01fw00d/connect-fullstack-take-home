@@ -31,10 +31,15 @@ public class TransactionController {
             @RequestParam(required = false) TransactionType type,
             @RequestParam(required = false) TransactionStatus status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate) {
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+            @RequestParam(defaultValue = "0") int page) {
+
+        if (page < 0) {
+            return ResponseEntity.badRequest().build();
+        }
 
         TransactionListResponse response = transactionService.listTransactions(
-                supplierId, type, status, fromDate, toDate);
+                supplierId, type, status, fromDate, toDate, page);
 
         return ResponseEntity.ok(response);
     }

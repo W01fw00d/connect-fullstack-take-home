@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.challenge.transactions.domain.Transaction;
@@ -29,13 +32,23 @@ public class TransactionService {
             TransactionType type,
             TransactionStatus status,
             LocalDate fromDate,
-            LocalDate toDate) {
-        List<Transaction> results = repository.findTransactions(supplierId, type, status, fromDate, toDate);
-        List<TransactionEntryDto> dtos = results.stream()
+            LocalDate toDate,
+            int page) {
+        Pageable pageable = PageRequest.of(page, 10);
+        Page<Transaction> result = repository.findTransactions(
+                supplierId, type, status, fromDate, toDate, pageable);
+        List<TransactionEntryDto> dtos = result.getContent().stream()
                 .map(TransactionEntryDto::from)
                 .toList();
 
-        return new TransactionListResponse(dtos);
+        return new TransactionListResponse(
+                dtos,
+                result.getNumber(),
+                result.getSize(),
+                result.getTotalElements(),
+                result.getTotalPages(),
+                result.isFirst(),
+                result.isLast());
     }
 
     public Transaction upsertFromWebhook(WebhookEventDto event) {
