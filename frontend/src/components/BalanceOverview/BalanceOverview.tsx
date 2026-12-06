@@ -18,7 +18,7 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
   const [selectedTransaction, setSelectedTransaction] =
     useState<TransactionEntry | null>(null);
 
-  const { data, isLoading } = useTransactions(supplierId, filter);
+  const { data, isLoading, isError } = useTransactions(supplierId, filter);
 
   // TODO: is this useMemo necessary?
   // The hook could just return transactions directly, instead of the whole data
@@ -41,7 +41,15 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
       {/* TODO: use Suspense? */}
       {isLoading && <div className={styles.state}>Loading transactions...</div>}
 
-      {!isLoading && (
+      {isError && (
+        <div className={styles.state}>Unable to load transactions.</div>
+      )}
+
+      {!isLoading && !isError && transactions.length === 0 && (
+        <div className={styles.state}>No transactions found.</div>
+      )}
+
+      {!isLoading && !isError && transactions.length > 0 && (
         <TransactionsList
           transactions={transactions}
           onTransactionClick={handleTransactionClick}
