@@ -32,5 +32,5 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
             @Param("fromDate") LocalDate fromDate,
             @Param("toDate") LocalDate toDate);
 
-    Optional<Transaction> findBySourceId(String sourceId);
+    Optional<Transaction> findByTransactionTypeAndSourceId(TransactionType transactionType, String sourceId);
 }

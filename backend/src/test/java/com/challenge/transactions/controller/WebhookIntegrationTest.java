@@ -65,7 +65,9 @@ class WebhookIntegrationTest {
                 .andExpect(header().string("Location", "/api/suppliers/1001/transactions"))
                 .andExpect(content().string(""));
 
-        Transaction transaction = transactionRepository.findBySourceId("webhook-order-001").orElseThrow();
+        Transaction transaction = transactionRepository
+                .findByTransactionTypeAndSourceId(TransactionType.ORDER, "webhook-order-001")
+                .orElseThrow();
 
         assertThat(transaction.getId()).isNotBlank();
         assertThat(transaction.getTransactionType()).isEqualTo(TransactionType.ORDER);
@@ -123,12 +125,65 @@ class WebhookIntegrationTest {
                                 """))
                 .andExpect(status().isCreated());
 
-        Transaction updated = transactionRepository.findBySourceId("webhook-order-002").orElseThrow();
+        Transaction updated = transactionRepository
+                .findByTransactionTypeAndSourceId(TransactionType.ORDER, "webhook-order-002")
+                .orElseThrow();
 
         assertThat(transactionRepository.findAll()).hasSize(1);
         assertThat(updated.getId()).isEqualTo("existing-order-id");
         assertThat(updated.getDescription()).isEqualTo("Updated appointment");
         assertThat(updated.getStatus()).isEqualTo(TransactionStatus.PAID);
         assertThat(updated.getAmount()).isEqualByComparingTo(new BigDecimal("25.00"));
+    }
+
+    @Test
+    @DisplayName("keeps transactions with the same source ID separate when their types differ")
+    void createsSeparateTransactionsForDifferentTypesWithSameSourceId() throws Exception {
+        Transaction existingOrder = new Transaction();
+        existingOrder.setId("existing-order-with-shared-source");
+        existingOrder.setTransactionType(TransactionType.ORDER);
+        existingOrder.setSupplierId(1001L);
+        existingOrder.setSourceId("shared-source-id");
+        existingOrder.setStatus(TransactionStatus.COMPLETED);
+        existingOrder.setAmount(new BigDecimal("42.00"));
+        existingOrder.setDescription("Original order");
+        transactionRepository.saveAndFlush(existingOrder);
+
+        mockMvc.perform(post("/api/webhooks/transactions")
+                        .contentType(APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "transactionType": "PAYOUT",
+                                  "supplierId": 1001,
+                                  "sourceId": "shared-source-id",
+                                  "referenceId": "payout-reference",
+                                  "reference": "PAY-001",
+                                  "description": "Weekly payout",
+                                  "status": "PAID",
+                                  "currency": "EUR",
+                                  "amount": 42.00,
+                                  "netAmount": 42.00,
+                                  "feeAmount": 0.00,
+                                  "taxAmount": 0.00,
+                                  "paymentMethod": "BANK_TRANSFER",
+                                  "fulfilmentDate": "2026-12-06",
+                                  "payAtVenue": false,
+                                  "newCustomer": false
+                                }
+                                """))
+                .andExpect(status().isCreated());
+
+        assertThat(transactionRepository.findAll())
+                .hasSize(2)
+                .anySatisfy(transaction -> {
+                    assertThat(transaction.getId()).isEqualTo("existing-order-with-shared-source");
+                    assertThat(transaction.getTransactionType()).isEqualTo(TransactionType.ORDER);
+                    assertThat(transaction.getDescription()).isEqualTo("Original order");
+                })
+                .anySatisfy(transaction -> {
+                    assertThat(transaction.getTransactionType()).isEqualTo(TransactionType.PAYOUT);
+                    assertThat(transaction.getSourceId()).isEqualTo("shared-source-id");
+                    assertThat(transaction.getDescription()).isEqualTo("Weekly payout");
+                });
     }
 }

@@ -18,7 +18,8 @@ CREATE TABLE transactions (
     pay_at_venue    BOOLEAN        DEFAULT FALSE,
     new_customer    BOOLEAN        DEFAULT FALSE,
     created         TIMESTAMP      DEFAULT CURRENT_TIMESTAMP,
-    updated         TIMESTAMP      DEFAULT CURRENT_TIMESTAMP
+    updated         TIMESTAMP      DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uk_transactions_type_source UNIQUE (transaction_type, source_id)
 );
 
 CREATE INDEX idx_transactions_supplier ON transactions(supplier_id);
