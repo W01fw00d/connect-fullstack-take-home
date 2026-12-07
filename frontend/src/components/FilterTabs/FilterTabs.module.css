@@ -16,5 +16,5 @@
 }
 
 .tab:disabled {
-  cursor: default;
+  cursor: not-allowed;
 }

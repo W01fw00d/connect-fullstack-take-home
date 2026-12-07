@@ -25,7 +25,7 @@
 
 .pageButton:disabled {
   background: var(--color-border);
-  cursor: default;
+  cursor: not-allowed;
   color: var(--color-text-muted);
 }
 
