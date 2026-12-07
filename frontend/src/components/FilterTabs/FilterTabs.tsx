@@ -20,7 +20,24 @@ export function FilterTabs({
   // The selected filter stays focusable when a fetch closes transaction details.
 
   return (
-    <div className={styles.tabs} role="group" aria-label="Transaction filters">
+    <div
+      className={styles.tabs}
+      role="group"
+      aria-label="Transaction filters"
+      onFocus={(event) => {
+        const tab = event.target;
+        if (!tab.matches('button:focus-visible')) return;
+
+        const rowBounds = event.currentTarget.getBoundingClientRect();
+        const tabBounds = tab.getBoundingClientRect();
+        if (
+          tabBounds.left < rowBounds.left ||
+          tabBounds.right > rowBounds.right
+        ) {
+          tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+      }}
+    >
       {items.map((item) => (
         <button
           key={item.value}

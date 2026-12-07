@@ -14,11 +14,13 @@
   color: var(--color-text-primary);
   cursor: pointer;
   font: inherit;
-  min-width: 36px;
+  min-width: 44px;
+  min-height: 44px;
   padding: var(--spacing-xs) var(--spacing-sm);
 }
 
 .pageButton[aria-current='page'] {
+  --button-focus-color: var(--color-surface);
   background: var(--color-text-primary);
   color: var(--color-surface);
 }
@@ -32,4 +34,22 @@
 .ellipsis {
   color: var(--color-text-muted);
   padding: 0 var(--spacing-xs);
+}
+
+@media (forced-colors: active) {
+  .pageButton[aria-current='page'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+
+  .pageButton[aria-current='page']:disabled {
+    color: GrayText;
+    background: ButtonFace;
+  }
+
+  .pageButton[aria-current='page']:focus-visible {
+    --button-focus-color: HighlightText;
+  }
 }

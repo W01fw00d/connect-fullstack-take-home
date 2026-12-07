@@ -43,6 +43,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -54,22 +56,23 @@
 .closeBtn {
   background: none;
   border: none;
+  min-width: 44px;
+  min-height: 44px;
   font-size: 24px;
   font-family: inherit;
   color: var(--color-text-secondary);
-  padding: var(--spacing-xs);
+  padding: var(--spacing-sm);
   line-height: 1;
   cursor: pointer;
-}
-
-.closeBtn:focus-visible {
-  outline: 2px solid var(--color-text-primary);
-  outline-offset: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .body {
   display: flex;
   flex-direction: column;
+  padding: var(--spacing-sm);
 }
 
 .hero {

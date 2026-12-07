@@ -2,24 +2,44 @@
   display: flex;
   gap: var(--spacing-sm);
   overflow-x: auto;
+  padding: var(--spacing-xs) 2px;
+  scroll-padding-inline: var(--spacing-sm);
 }
 
 .tab {
+  flex-shrink: 0;
   border: 1px solid var(--color-border);
   border-radius: 20px;
   background: var(--color-surface);
   color: var(--color-text-secondary);
   font-size: 14px;
   font-family: var(--font-family);
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--spacing-sm) var(--spacing-md);
   white-space: nowrap;
   cursor: pointer;
 }
 
 .active {
+  --button-focus-color: var(--color-surface);
   background: var(--color-text-primary);
   color: var(--color-surface);
 }
 
 .tab:disabled {
   cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .active {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+
+  .active:focus-visible {
+    --button-focus-color: HighlightText;
+  }
 }
