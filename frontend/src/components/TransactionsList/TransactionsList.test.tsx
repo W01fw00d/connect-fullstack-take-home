@@ -21,12 +21,14 @@ describe('TransactionsList', () => {
         status: 'PAID',
         netAmount: 20,
         fulfilmentDate: '2026-12-04',
+        dailyClosingBalance: -10,
       }),
       createTransaction({
         id: 'oldest',
         reference: 'Oldest order',
         netAmount: 10,
         fulfilmentDate: '2026-12-03',
+        dailyClosingBalance: 10,
       }),
     ];
 
@@ -52,5 +54,51 @@ describe('TransactionsList', () => {
     expect(
       within(oldestHeader!).getByText(formatCurrency(10)),
     ).toBeInTheDocument();
+  });
+
+  it('uses the API closing balance when a date group is split across pages', () => {
+    const firstPageTransaction = createTransaction({
+      id: 'page-one',
+      reference: 'First transaction for the date',
+      fulfilmentDate: '2026-12-03',
+      netAmount: 125,
+      dailyClosingBalance: 987.65,
+    });
+    const secondPageTransaction = createTransaction({
+      id: 'page-two',
+      reference: 'Second transaction for the date',
+      fulfilmentDate: '2026-12-03',
+      netAmount: 875,
+      dailyClosingBalance: 987.65,
+    });
+
+    const { rerender } = render(
+      <TransactionsList
+        transactions={[firstPageTransaction]}
+        onTransactionClick={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(formatDate('2026-12-03'))).toBeInTheDocument();
+    expect(screen.getByText(formatCurrency(987.65))).toBeInTheDocument();
+    expect(
+      screen.getByText('First transaction for the date'),
+    ).toBeInTheDocument();
+
+    rerender(
+      <TransactionsList
+        transactions={[secondPageTransaction]}
+        onTransactionClick={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText(formatDate('2026-12-03'))).toBeInTheDocument();
+    expect(screen.getByText(formatCurrency(987.65))).toBeInTheDocument();
+    expect(
+      screen.getByText('Second transaction for the date'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('First transaction for the date'),
+    ).not.toBeInTheDocument();
   });
 });

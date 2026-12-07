@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import type { TransactionEntry } from '../../types/transaction';
 import {
   groupTransactionsByDate,
-  computeClosingBalances,
   formatCurrency,
   formatDate,
 } from '../BalanceOverview/balanceUtils';
@@ -12,11 +11,13 @@ import styles from './TransactionsList.module.css';
 type TransactionsListProps = {
   transactions: TransactionEntry[];
   onTransactionClick: (transaction: TransactionEntry) => void;
+  isDisabled?: boolean;
 };
 
 export function TransactionsList({
   transactions,
   onTransactionClick,
+  isDisabled = false,
 }: TransactionsListProps) {
   // TODO: are these useMemo necessary for improving performance?
   // If so, if we remove then, do the App still work?
@@ -25,20 +26,14 @@ export function TransactionsList({
     [transactions],
   );
 
-  const closingBalances = useMemo(
-    () => computeClosingBalances(grouped),
-    [grouped],
-  );
-
   return (
     <div className={styles.list}>
       {Array.from(grouped.entries()).map(([date, group]) => (
-        /* TODO: is data a unique enough key? */
         <div key={date} className={styles.dateGroup}>
           <div className={styles.dateHeader}>
             <span className={styles.dateLabel}>{formatDate(date)}</span>
             <span className={styles.dateTotal}>
-              {formatCurrency(closingBalances.get(date) ?? 0)}
+              {formatCurrency(group[0].dailyClosingBalance)}
             </span>
           </div>
           <div className={styles.cards}>
@@ -47,6 +42,7 @@ export function TransactionsList({
                 key={tx.id}
                 transaction={tx}
                 onClick={onTransactionClick}
+                isDisabled={isDisabled}
               />
             ))}
           </div>

@@ -21,11 +21,16 @@ export type TransactionEntry = {
   status: TransactionStatus;
   paymentMethod?: string;
   fulfilmentDate: string;
+  dailyClosingBalance: number;
   newCustomer?: boolean;
 };
 
 export type TransactionListResponse = {
   transactions: TransactionEntry[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
 };
 
 export type TransactionFilter =

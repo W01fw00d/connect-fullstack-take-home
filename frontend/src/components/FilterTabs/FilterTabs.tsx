@@ -4,22 +4,30 @@ import styles from './FilterTabs.module.css';
 
 type FilterTabsProps = {
   activeFilter: TransactionFilter;
+  disabled: boolean;
   onFilterChange: (filter: TransactionFilter) => void;
 };
 
-export function FilterTabs({ activeFilter, onFilterChange }: FilterTabsProps) {
+export function FilterTabs({
+  activeFilter,
+  disabled,
+  onFilterChange,
+}: FilterTabsProps) {
   const items = getBalanceFilterItems();
 
   return (
     <div className={styles.tabs}>
       {items.map((item) => (
-        <div
+        <button
           key={item.value}
           className={`${styles.tab} ${activeFilter === item.value ? styles.active : ''}`}
+          type="button"
+          aria-pressed={activeFilter === item.value}
+          disabled={disabled}
           onClick={() => onFilterChange(item.value)}
         >
           {item.label}
-        </div>
+        </button>
       ))}
     </div>
   );

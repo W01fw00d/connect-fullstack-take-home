@@ -10,18 +10,24 @@ import styles from './TransactionCard.module.css';
 type TransactionCardProps = {
   transaction: TransactionEntry;
   onClick: (transaction: TransactionEntry) => void;
+  isDisabled?: boolean;
 };
 
 export function TransactionCard({
   transaction,
   onClick,
+  isDisabled = false,
 }: TransactionCardProps) {
   const display = getTransactionDisplay(transaction.type, transaction.status);
   const statusClass = getStatusClass(transaction.status);
   const isNegative = transaction.amount < 0;
 
   return (
-    <div className={styles.card} onClick={() => onClick(transaction)}>
+    <div
+      className={styles.card}
+      aria-disabled={isDisabled}
+      onClick={isDisabled ? undefined : () => onClick(transaction)}
+    >
       <div className={styles.icon}>{display.icon}</div>
       <div className={styles.content}>
         <div className={styles.label}>{display.label}</div>
