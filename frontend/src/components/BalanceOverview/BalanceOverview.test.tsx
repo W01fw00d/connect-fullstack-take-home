@@ -17,6 +17,7 @@ function makeQueryResult(
     totalPages?: number;
     isLoading?: boolean;
     isFetching?: boolean;
+    isPlaceholderData?: boolean;
     isError?: boolean;
     refetch?: () => void;
   } = {},
@@ -26,6 +27,7 @@ function makeQueryResult(
     totalPages = 1,
     isLoading,
     isFetching,
+    isPlaceholderData,
     isError,
     refetch,
   } = options;
@@ -40,6 +42,7 @@ function makeQueryResult(
     },
     isLoading: isLoading ?? false,
     isFetching: isFetching ?? false,
+    isPlaceholderData: isPlaceholderData ?? false,
     isError: isError ?? false,
     refetch,
   } as unknown as ReturnType<typeof useTransactions>;
@@ -94,6 +97,52 @@ describe('BalanceOverview', () => {
     fireEvent.click(screen.getByText('Loaded appointment'));
     expect(screen.getByText('Transaction Details')).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByText('Transaction Details')).not.toBeInTheDocument();
+  });
+
+  it('identifies retained results and closes details while a new filter loads', () => {
+    const previousTransaction = createTransaction({
+      reference: 'Previous filter appointment',
+    });
+    const selectedFilterTransaction = createTransaction({
+      id: 'tx-new-filter',
+      reference: 'Selected filter appointment',
+    });
+    let isFilterPending = false;
+    mockUseTransactions.mockImplementation((_supplierId, filter) =>
+      makeQueryResult(
+        [
+          filter === 'payouts' && !isFilterPending
+            ? selectedFilterTransaction
+            : previousTransaction,
+        ],
+        {
+          isFetching: isFilterPending,
+          isPlaceholderData: isFilterPending,
+        },
+      ),
+    );
+
+    const { rerender } = render(<BalanceOverview supplierId={1001} />);
+
+    fireEvent.click(screen.getByText('Previous filter appointment'));
+    expect(screen.getByText('Transaction Details')).toBeInTheDocument();
+
+    isFilterPending = true;
+    fireEvent.click(screen.getByText('Payouts'));
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Loading transactions... Showing previous results.',
+    );
+    expect(screen.queryByText('Transaction Details')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Previous filter appointment'));
+    expect(screen.queryByText('Transaction Details')).not.toBeInTheDocument();
+
+    isFilterPending = false;
+    rerender(<BalanceOverview supplierId={1001} />);
+
+    expect(screen.getByText('Selected filter appointment')).toBeInTheDocument();
     expect(screen.queryByText('Transaction Details')).not.toBeInTheDocument();
   });
 
@@ -216,10 +265,14 @@ describe('BalanceOverview', () => {
     );
 
     const { rerender } = render(<BalanceOverview supplierId={1001} />);
+    fireEvent.click(screen.getByText('Previous page appointment'));
+    expect(screen.getByText('Transaction Details')).toBeInTheDocument();
+
     pageRequestPending = true;
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
 
     expect(screen.getByText('Previous page appointment')).toBeInTheDocument();
+    expect(screen.queryByText('Transaction Details')).not.toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(
       'Loading transactions...',
     );
@@ -227,6 +280,8 @@ describe('BalanceOverview', () => {
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Page 1' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Payouts' })).toBeDisabled();
+    fireEvent.click(screen.getByText('Previous page appointment'));
+    expect(screen.queryByText('Transaction Details')).not.toBeInTheDocument();
 
     pageRequestPending = false;
     rerender(<BalanceOverview supplierId={1001} />);

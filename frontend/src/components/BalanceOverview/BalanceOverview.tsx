@@ -25,11 +25,8 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
     setPagination({ supplierId, page: 0 });
   }, [supplierId]);
 
-  const { data, isLoading, isFetching, isError, refetch } = useTransactions(
-    supplierId,
-    filter,
-    page,
-  );
+  const { data, isLoading, isFetching, isError, isPlaceholderData, refetch } =
+    useTransactions(supplierId, filter, page);
 
   const transactions = useMemo(() => data?.transactions ?? [], [data]);
   const isBusy = isLoading || isFetching;
@@ -47,9 +44,16 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
       if (nextFilter === filter) return;
       setFilter(nextFilter);
       setPagination({ supplierId, page: 0 });
+      setSelectedTransaction(null);
     },
     [filter, supplierId],
   );
+
+  useEffect(() => {
+    if (isBusy) {
+      setSelectedTransaction(null);
+    }
+  }, [isBusy]);
 
   const handlePageChange = useCallback(
     (nextPage: number) => {
@@ -73,7 +77,9 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
       />
       {isBusy && (
         <div className={styles.state} role="status" aria-live="polite">
-          Loading transactions...
+          {isPlaceholderData
+            ? 'Loading transactions... Showing previous results.'
+            : 'Loading transactions...'}
         </div>
       )}
       {isError && (
@@ -88,6 +94,7 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
           <TransactionsList
             transactions={transactions}
             onTransactionClick={handleTransactionClick}
+            isDisabled={isBusy}
           />
         ) : (
           <div className={styles.state}>No transactions found.</div>
@@ -100,7 +107,7 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
         onPageChange={handlePageChange}
       />
 
-      {selectedTransaction && (
+      {selectedTransaction && !isBusy && (
         <TransactionDetails
           transaction={selectedTransaction}
           onClose={handleCloseDetails}
