@@ -1,3 +1,4 @@
+import type { TransactionListResponse } from '../../types/transaction';
 import { getPageControls } from './PageNavigationUtils';
 import styles from './PageNavigation.module.css';
 
@@ -6,11 +7,7 @@ type PageNavigationProps = {
   totalPages: number;
   disabled: boolean;
   onPageChange: (page: number) => void;
-  resultRange?: {
-    first: number;
-    last: number;
-    total: number;
-  };
+  resultData?: TransactionListResponse;
 };
 
 export function PageNavigation({
@@ -18,16 +15,26 @@ export function PageNavigation({
   totalPages,
   disabled,
   onPageChange,
-  resultRange,
+  resultData,
 }: PageNavigationProps) {
   const pageControls = getPageControls(currentPage, totalPages);
+  const transactions = resultData?.transactions ?? [];
+  const totalElements = resultData?.totalElements ?? transactions.length;
+  const resultPage = resultData?.page ?? currentPage;
+  const pageSize = resultData?.size ?? 10;
+  const firstResult =
+    totalElements > 0 && transactions.length > 0
+      ? resultPage * pageSize + 1
+      : 0;
+  const lastResult = firstResult
+    ? Math.min(firstResult + transactions.length - 1, totalElements)
+    : 0;
 
   return (
     <div className={styles.navigationBar}>
-      {resultRange && (
+      {resultData && (
         <p className={styles.resultRange}>
-          Showing {resultRange.first}–{resultRange.last} of {resultRange.total}{' '}
-          transactions
+          Showing {firstResult}–{lastResult} of {totalElements} transactions
         </p>
       )}
       {pageControls.length > 0 && (

@@ -33,16 +33,6 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
 
   const transactions = useMemo(() => data?.transactions ?? [], [data]);
   const isBusy = isLoading || isFetching;
-  const totalElements = data?.totalElements ?? transactions.length;
-  const resultPage = data?.page ?? page;
-  const pageSize = data?.size ?? 10;
-  const firstResult =
-    totalElements > 0 && transactions.length > 0
-      ? resultPage * pageSize + 1
-      : 0;
-  const lastResult = firstResult
-    ? Math.min(firstResult + transactions.length - 1, totalElements)
-    : 0;
 
   const handleTransactionClick = useCallback(
     (transaction: TransactionEntry, opener: HTMLButtonElement) => {
@@ -122,15 +112,7 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
           totalPages={data.totalPages}
           disabled={isBusy}
           onPageChange={handlePageChange}
-          resultRange={
-            isPlaceholderData
-              ? undefined
-              : {
-                  first: firstResult,
-                  last: lastResult,
-                  total: totalElements,
-                }
-          }
+          resultData={isPlaceholderData ? undefined : data}
         />
       )}
 

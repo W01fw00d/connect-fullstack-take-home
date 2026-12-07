@@ -422,6 +422,26 @@ describe('BalanceOverview', () => {
     ).toBeInTheDocument();
   });
 
+  it('calculates the visible range from a non-default page size', () => {
+    const transactions = Array.from({ length: 3 }, (_, index) =>
+      createTransaction({ id: `tx-${index + 6}` }),
+    );
+    mockUseTransactions.mockReturnValue(
+      makeQueryResult(transactions, {
+        page: 1,
+        size: 5,
+        totalElements: 8,
+        totalPages: 2,
+      }),
+    );
+
+    render(<BalanceOverview supplierId={1001} />);
+
+    expect(
+      screen.getByText('Showing 6–8 of 8 transactions'),
+    ).toBeInTheDocument();
+  });
+
   it('resets to page zero when the supplier changes', () => {
     mockUseTransactions.mockReturnValue(makeQueryResult([], { totalPages: 4 }));
 
