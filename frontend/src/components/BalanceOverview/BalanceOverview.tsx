@@ -5,6 +5,7 @@ import type {
 } from '../../types/transaction';
 import { useTransactions } from '../../hooks/useTransactions';
 import { FilterTabs } from '../FilterTabs/FilterTabs';
+import { PageNavigation } from '../PageNavigation/PageNavigation';
 import { TransactionsList } from '../TransactionsList/TransactionsList';
 import { TransactionDetails } from '../TransactionDetails/TransactionDetails';
 import styles from './BalanceOverview.module.css';
@@ -57,8 +58,6 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
     [supplierId],
   );
 
-  const pageControls = data ? getPageControls(page, data.totalPages) : [];
-
   return (
     <div className={styles.container}>
       <div className={styles.heading}>Balance Overview</div>
@@ -90,51 +89,12 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
           <div className={styles.state}>No transactions found.</div>
         ))}
 
-      {pageControls.length > 0 && (
-        <nav className={styles.pagination} aria-label="Transaction pagination">
-          <button
-            type="button"
-            className={styles.pageButton}
-            aria-label="Previous page"
-            disabled={page === 0 || isBusy}
-            onClick={() => handlePageChange(page - 1)}
-          >
-            Previous
-          </button>
-          {pageControls.map((pageControl, index) =>
-            pageControl === null ? (
-              <span
-                key={`ellipsis-${index}`}
-                className={styles.ellipsis}
-                aria-hidden="true"
-              >
-                ...
-              </span>
-            ) : (
-              <button
-                key={pageControl}
-                type="button"
-                className={styles.pageButton}
-                aria-label={`Page ${pageControl + 1}`}
-                aria-current={pageControl === page ? 'page' : undefined}
-                disabled={isBusy}
-                onClick={() => handlePageChange(pageControl)}
-              >
-                {pageControl + 1}
-              </button>
-            ),
-          )}
-          <button
-            type="button"
-            className={styles.pageButton}
-            aria-label="Next page"
-            disabled={page >= (data?.totalPages ?? 0) - 1 || isBusy}
-            onClick={() => handlePageChange(page + 1)}
-          >
-            Next
-          </button>
-        </nav>
-      )}
+      <PageNavigation
+        currentPage={page}
+        totalPages={data?.totalPages ?? 0}
+        disabled={isBusy}
+        onPageChange={handlePageChange}
+      />
 
       {selectedTransaction && (
         <TransactionDetails
@@ -144,32 +104,4 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
       )}
     </div>
   );
-}
-
-function getPageControls(
-  currentPage: number,
-  totalPages: number,
-): Array<number | null> {
-  if (totalPages <= 7) {
-    return Array.from({ length: totalPages }, (_, page) => page);
-  }
-
-  const visiblePages = new Set([
-    0,
-    totalPages - 1,
-    currentPage - 1,
-    currentPage,
-    currentPage + 1,
-  ]);
-  const pages = [...visiblePages]
-    .filter((page) => page >= 0 && page < totalPages)
-    .sort((left, right) => left - right);
-
-  return pages.reduce<Array<number | null>>((controls, page, index) => {
-    if (index > 0 && page - pages[index - 1] > 1) {
-      controls.push(null);
-    }
-    controls.push(page);
-    return controls;
-  }, []);
 }
