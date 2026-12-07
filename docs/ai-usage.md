@@ -13,15 +13,19 @@ AI agent tools were used in most steps of the software development lifecycle to 
   `/implement`: Implements a given ticket.
   `/code-review`: Performs a critical review of the current branch.
 
-# Framework-specific
+# Tests
 
 - https://github.com/affaan-m/ecc --skill springboot-tdd
 
 - https://github.com/antfu/skills --skill vitest
 - https://github.com/itechmeat/llm-code --skill react-testing-library
-- https://github.com/deckardger/tanstack-agent-skills --skill tanstack-query-best-practices
+
+# FE
 
 - https://github.com/googlechrome/modern-web-guidance --skill modern-web-guidance
+- https://github.com/addyosmani/web-quality-skills --skill accessibility
+
+- https://github.com/deckardger/tanstack-agent-skills --skill tanstack-query-best-practices
 
 ## Skills source
 
