@@ -33,6 +33,16 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
 
   const transactions = useMemo(() => data?.transactions ?? [], [data]);
   const isBusy = isLoading || isFetching;
+  const totalElements = data?.totalElements ?? transactions.length;
+  const resultPage = data?.page ?? page;
+  const pageSize = data?.size ?? 10;
+  const firstResult =
+    totalElements > 0 && transactions.length > 0
+      ? resultPage * pageSize + 1
+      : 0;
+  const lastResult = firstResult
+    ? Math.min(firstResult + transactions.length - 1, totalElements)
+    : 0;
 
   const handleTransactionClick = useCallback(
     (transaction: TransactionEntry, opener: HTMLButtonElement) => {
@@ -106,12 +116,21 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
           <div className={styles.state}>No transactions found.</div>
         ))}
 
-      <PageNavigation
-        currentPage={isError && data ? data.page : page}
-        totalPages={data?.totalPages ?? 0}
-        disabled={isBusy}
-        onPageChange={handlePageChange}
-      />
+      {data && (
+        <div className={styles.navigationBar}>
+          {!isPlaceholderData && (
+            <p className={styles.resultRange}>
+              Showing {firstResult}–{lastResult} of {totalElements} transactions
+            </p>
+          )}
+          <PageNavigation
+            currentPage={isError ? data.page : page}
+            totalPages={data.totalPages}
+            disabled={isBusy}
+            onPageChange={handlePageChange}
+          />
+        </div>
+      )}
 
       {selection && !isBusy && (
         <TransactionDetails

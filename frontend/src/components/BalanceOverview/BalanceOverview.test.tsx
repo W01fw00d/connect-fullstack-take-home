@@ -15,6 +15,8 @@ function makeQueryResult(
   transactions: ReturnType<typeof createTransaction>[] = [],
   options: {
     page?: number;
+    size?: number;
+    totalElements?: number;
     totalPages?: number;
     isLoading?: boolean;
     isFetching?: boolean;
@@ -25,6 +27,8 @@ function makeQueryResult(
 ) {
   const {
     page = 0,
+    size = 10,
+    totalElements = transactions.length,
     totalPages = 1,
     isLoading,
     isFetching,
@@ -37,8 +41,8 @@ function makeQueryResult(
     data: {
       transactions,
       page,
-      size: 10,
-      totalElements: transactions.length,
+      size,
+      totalElements,
       totalPages,
     },
     isLoading: isLoading ?? false,
@@ -345,6 +349,77 @@ describe('BalanceOverview', () => {
 
     fireEvent.click(screen.getByText('Payouts'));
     expect(mockUseTransactions).toHaveBeenLastCalledWith(1001, 'payouts', 0);
+  });
+
+  it('updates the visible transaction range for page and filter results', async () => {
+    const makeTransactions = (firstIndex: number, count: number) =>
+      Array.from({ length: count }, (_, index) =>
+        createTransaction({
+          id: `tx-${firstIndex + index}`,
+          reference: `Transaction ${firstIndex + index}`,
+        }),
+      );
+
+    mockUseTransactions.mockImplementation((_supplierId, filter, page) => {
+      if (filter === 'sales') {
+        return makeQueryResult(makeTransactions(1, 3), {
+          totalElements: 3,
+        });
+      }
+
+      if (page === 1) {
+        return makeQueryResult(makeTransactions(11, 10), {
+          page,
+          totalElements: 25,
+          totalPages: 3,
+        });
+      }
+
+      if (page === 2) {
+        return makeQueryResult(makeTransactions(21, 5), {
+          page,
+          totalElements: 25,
+          totalPages: 3,
+        });
+      }
+
+      return makeQueryResult(makeTransactions(1, 10), {
+        totalElements: 25,
+        totalPages: 3,
+      });
+    });
+
+    render(<BalanceOverview supplierId={1001} />);
+
+    const user = userEvent.setup();
+    expect(
+      screen.getByText('Showing 1–10 of 25 transactions'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Page 2' }));
+    expect(
+      screen.getByText('Showing 11–20 of 25 transactions'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Page 3' }));
+    expect(
+      screen.getByText('Showing 21–25 of 25 transactions'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Sales' }));
+    expect(
+      screen.getByText('Showing 1–3 of 3 transactions'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows an empty visible range when the selected filter has no matches', () => {
+    mockUseTransactions.mockReturnValue(makeQueryResult([], { totalPages: 0 }));
+
+    render(<BalanceOverview supplierId={1001} />);
+
+    expect(
+      screen.getByText('Showing 0–0 of 0 transactions'),
+    ).toBeInTheDocument();
   });
 
   it('resets to page zero when the supplier changes', () => {
