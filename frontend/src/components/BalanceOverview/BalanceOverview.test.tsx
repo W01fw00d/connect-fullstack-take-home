@@ -278,9 +278,12 @@ describe('BalanceOverview', () => {
     isFilterPending = true;
     fireEvent.click(screen.getByText('Payouts'));
 
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Loading transactions... Showing previous results.',
-    );
+    expect(
+      screen.getByRole('status', { name: 'Loading transactions' }),
+    ).toHaveTextContent('Loading transactions... Showing previous results.');
+    expect(
+      screen.getByRole('status', { name: 'Transaction result updates' }),
+    ).toBeEmptyDOMElement();
     expect(screen.queryByText('Transaction Details')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Previous filter appointment'));
@@ -290,6 +293,9 @@ describe('BalanceOverview', () => {
     rerender(<BalanceOverview supplierId={1001} />);
 
     expect(screen.getByText('Selected filter appointment')).toBeInTheDocument();
+    expect(
+      screen.getByRole('status', { name: 'Transaction result updates' }),
+    ).toHaveTextContent('Payouts filter: 1 transaction on page 1 of 1.');
     expect(screen.queryByText('Transaction Details')).not.toBeInTheDocument();
   });
 
@@ -304,6 +310,88 @@ describe('BalanceOverview', () => {
     fireEvent.click(screen.getByText('Payouts'));
 
     expect(mockUseTransactions).toHaveBeenLastCalledWith(1001, 'payouts', 0);
+  });
+
+  it('politely announces empty filter results without moving focus', async () => {
+    const transaction = createTransaction();
+    mockUseTransactions.mockImplementation((_supplierId, filter, page) =>
+      filter === 'payouts'
+        ? makeQueryResult([], { page, totalPages: 0 })
+        : makeQueryResult([transaction], { page }),
+    );
+
+    render(<BalanceOverview supplierId={1001} />);
+
+    const announcement = screen.getByRole('status', {
+      name: 'Transaction result updates',
+    });
+    expect(announcement).toBeEmptyDOMElement();
+
+    const user = userEvent.setup();
+    const payoutsFilter = screen.getByRole('button', { name: 'Payouts' });
+    await user.click(payoutsFilter);
+
+    expect(announcement).toHaveAttribute('aria-live', 'polite');
+    expect(announcement).toHaveTextContent(
+      'Payouts filter: no transactions found.',
+    );
+    expect(screen.getByText('No transactions found.')).toBeInTheDocument();
+    expect(payoutsFilter).toHaveFocus();
+  });
+
+  it('announces successful filter and page results while retaining focus', async () => {
+    const firstTransaction = createTransaction({ id: 'tx-first' });
+    const secondTransaction = createTransaction({ id: 'tx-second' });
+    mockUseTransactions.mockImplementation((_supplierId, _filter, page) =>
+      makeQueryResult(
+        page === 1
+          ? [secondTransaction]
+          : [firstTransaction, secondTransaction],
+        { page, totalPages: 3 },
+      ),
+    );
+
+    render(<BalanceOverview supplierId={1001} />);
+
+    const user = userEvent.setup();
+    const salesFilter = screen.getByRole('button', { name: 'Sales' });
+    await user.click(salesFilter);
+
+    const announcement = screen.getByRole('status', {
+      name: 'Transaction result updates',
+    });
+    expect(announcement).toHaveTextContent(
+      'Sales filter: 2 transactions on page 1 of 3.',
+    );
+    expect(salesFilter).toHaveFocus();
+
+    const pageTwo = screen.getByRole('button', { name: 'Page 2' });
+    await user.click(pageTwo);
+
+    expect(announcement).toHaveTextContent(
+      'Sales filter: 1 transaction on page 2 of 3.',
+    );
+    expect(pageTwo).toHaveFocus();
+  });
+
+  it('keeps failed filter changes assertive without announcing success', async () => {
+    mockUseTransactions.mockImplementation((_supplierId, filter) =>
+      makeQueryResult([], {
+        isError: filter === 'payouts',
+      }),
+    );
+
+    render(<BalanceOverview supplierId={1001} />);
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Payouts' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Unable to load transactions. Please try again.',
+    );
+    expect(
+      screen.getByRole('status', { name: 'Transaction result updates' }),
+    ).toBeEmptyDOMElement();
   });
 
   it('navigates transaction pages and resets to page zero when the filter changes', () => {
@@ -421,10 +509,15 @@ describe('BalanceOverview', () => {
 
     expect(screen.getByText('Previous page appointment')).toBeInTheDocument();
     expect(screen.queryByText('Transaction Details')).not.toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Loading transactions...',
-    );
-    expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite');
+    expect(
+      screen.getByRole('status', { name: 'Loading transactions' }),
+    ).toHaveTextContent('Loading transactions...');
+    expect(
+      screen.getByRole('status', { name: 'Loading transactions' }),
+    ).toHaveAttribute('aria-live', 'polite');
+    expect(
+      screen.getByRole('status', { name: 'Transaction result updates' }),
+    ).toBeEmptyDOMElement();
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Page 1' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Payouts' })).toBeDisabled();
@@ -435,6 +528,9 @@ describe('BalanceOverview', () => {
     rerender(<BalanceOverview supplierId={1001} />);
 
     expect(screen.getByText('Next page appointment')).toBeInTheDocument();
+    expect(
+      screen.getByRole('status', { name: 'Transaction result updates' }),
+    ).toHaveTextContent('All filter: 1 transaction on page 2 of 3.');
     expect(
       screen.queryByText('Previous page appointment'),
     ).not.toBeInTheDocument();
@@ -492,9 +588,9 @@ describe('BalanceOverview', () => {
     rerender(<BalanceOverview supplierId={1001} />);
 
     expect(screen.getByText('Previous page appointment')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Loading transactions...',
-    );
+    expect(
+      screen.getByRole('status', { name: 'Loading transactions' }),
+    ).toHaveTextContent('Loading transactions...');
     expect(screen.getByRole('button', { name: 'Page 2' })).toBeDisabled();
   });
 });

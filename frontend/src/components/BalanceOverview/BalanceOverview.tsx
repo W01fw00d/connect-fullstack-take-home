@@ -4,6 +4,7 @@ import type {
   TransactionFilter,
 } from '../../types/transaction';
 import { useTransactions } from '../../hooks/useTransactions';
+import { getBalanceFilterItems } from './balanceUtils';
 import { FilterTabs } from '../FilterTabs/FilterTabs';
 import { PageNavigation } from '../PageNavigation/PageNavigation';
 import { TransactionsList } from '../TransactionsList/TransactionsList';
@@ -22,6 +23,12 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
     opener: HTMLButtonElement;
   } | null>(null);
   const activeFilterRef = useRef<HTMLButtonElement>(null);
+  const pendingResultAnnouncementRef = useRef<{
+    supplierId: number;
+    filter: TransactionFilter;
+    page: number;
+  } | null>(null);
+  const [resultAnnouncement, setResultAnnouncement] = useState('');
 
   const page = pagination.supplierId === supplierId ? pagination.page : 0;
   useEffect(() => {
@@ -33,6 +40,47 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
 
   const transactions = useMemo(() => data?.transactions ?? [], [data]);
   const isBusy = isLoading || isFetching;
+
+  useEffect(() => {
+    const pendingAnnouncement = pendingResultAnnouncementRef.current;
+    if (!pendingAnnouncement) return;
+
+    if (
+      pendingAnnouncement.supplierId !== supplierId ||
+      pendingAnnouncement.filter !== filter ||
+      pendingAnnouncement.page !== page
+    ) {
+      pendingResultAnnouncementRef.current = null;
+      return;
+    }
+
+    if (isError) {
+      pendingResultAnnouncementRef.current = null;
+      return;
+    }
+
+    if (isBusy || isPlaceholderData || !data) return;
+
+    const filterLabel =
+      getBalanceFilterItems().find((item) => item.value === filter)?.label ??
+      filter;
+    const resultCount = transactions.length;
+    pendingResultAnnouncementRef.current = null;
+    setResultAnnouncement(
+      resultCount === 0
+        ? `${filterLabel} filter: no transactions found.`
+        : `${filterLabel} filter: ${resultCount} transaction${resultCount === 1 ? '' : 's'} on page ${page + 1} of ${data.totalPages}.`,
+    );
+  }, [
+    data,
+    filter,
+    isBusy,
+    isError,
+    isPlaceholderData,
+    page,
+    supplierId,
+    transactions,
+  ]);
 
   const handleTransactionClick = useCallback(
     (transaction: TransactionEntry, opener: HTMLButtonElement) => {
@@ -48,6 +96,12 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
   const handleFilterChange = useCallback(
     (nextFilter: TransactionFilter) => {
       if (nextFilter === filter) return;
+      pendingResultAnnouncementRef.current = {
+        supplierId,
+        filter: nextFilter,
+        page: 0,
+      };
+      setResultAnnouncement('');
       setFilter(nextFilter);
       setPagination({ supplierId, page: 0 });
       setSelection(null);
@@ -67,14 +121,30 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
         void refetch();
         return;
       }
+      if (nextPage === page) return;
+      pendingResultAnnouncementRef.current = {
+        supplierId,
+        filter,
+        page: nextPage,
+      };
+      setResultAnnouncement('');
       setPagination({ supplierId, page: nextPage });
     },
-    [isError, page, refetch, supplierId],
+    [filter, isError, page, refetch, supplierId],
   );
 
   return (
     <main className={styles.container}>
       <h1 className={styles.heading}>Balance Overview</h1>
+      <div
+        className={styles.visuallyHidden}
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        aria-label="Transaction result updates"
+      >
+        {resultAnnouncement}
+      </div>
 
       <FilterTabs
         activeFilter={filter}
@@ -83,7 +153,12 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
         onFilterChange={handleFilterChange}
       />
       {isBusy && (
-        <div className={styles.state} role="status" aria-live="polite">
+        <div
+          className={styles.state}
+          role="status"
+          aria-live="polite"
+          aria-label="Loading transactions"
+        >
           {isPlaceholderData
             ? 'Loading transactions... Showing previous results.'
             : 'Loading transactions...'}
