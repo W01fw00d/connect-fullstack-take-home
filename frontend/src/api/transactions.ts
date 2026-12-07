@@ -8,6 +8,7 @@ const BASE_URL = '/api';
 type FetchTransactionsParams = {
   supplierId: number;
   type?: TransactionType;
+  page: number;
   toDate?: string;
   signal?: AbortSignal;
 };
@@ -15,12 +16,14 @@ type FetchTransactionsParams = {
 export async function fetchTransactions({
   supplierId,
   type,
+  page,
   toDate,
   signal,
 }: FetchTransactionsParams): Promise<TransactionListResponse> {
   const params = new URLSearchParams();
 
   if (type) params.set('type', type);
+  params.set('page', String(page));
   if (toDate) params.set('toDate', toDate);
 
   const url = `${BASE_URL}/suppliers/${supplierId}/transactions?${params.toString()}`;

@@ -11,11 +11,13 @@ import styles from './TransactionsList.module.css';
 type TransactionsListProps = {
   transactions: TransactionEntry[];
   onTransactionClick: (transaction: TransactionEntry) => void;
+  isDisabled?: boolean;
 };
 
 export function TransactionsList({
   transactions,
   onTransactionClick,
+  isDisabled = false,
 }: TransactionsListProps) {
   // TODO: are these useMemo necessary for improving performance?
   // If so, if we remove then, do the App still work?
@@ -40,6 +42,7 @@ export function TransactionsList({
                 key={tx.id}
                 transaction={tx}
                 onClick={onTransactionClick}
+                isDisabled={isDisabled}
               />
             ))}
           </div>
