@@ -16,9 +16,12 @@ AI agent tools were used in most steps of the software development lifecycle to 
 # Framework-specific
 
 - https://github.com/affaan-m/ecc --skill springboot-tdd
+
 - https://github.com/antfu/skills --skill vitest
 - https://github.com/itechmeat/llm-code --skill react-testing-library
 - https://github.com/deckardger/tanstack-agent-skills --skill tanstack-query-best-practices
+
+- https://github.com/googlechrome/modern-web-guidance --skill modern-web-guidance
 
 ## Skills source
 
