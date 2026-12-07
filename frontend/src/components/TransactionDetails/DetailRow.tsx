@@ -1,4 +1,4 @@
-import styles from './TransactionDetails.module.css';
+import styles from './DetailRow.module.css';
 
 type DetailRowProps = {
   label: string;
