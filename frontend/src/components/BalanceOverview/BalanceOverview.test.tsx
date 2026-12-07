@@ -81,7 +81,7 @@ describe('BalanceOverview', () => {
     expect(screen.queryByText('Payout')).not.toBeInTheDocument();
   });
 
-  it('opens a named details dialog and keeps keyboard focus inside it', async () => {
+  it('opens a native details dialog and lets additional dialog controls receive focus', async () => {
     const transaction = createTransaction({
       reference: 'Loaded appointment',
       type: 'ORDER',
@@ -107,13 +107,16 @@ describe('BalanceOverview', () => {
       name: 'Close transaction details',
     });
 
-    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(dialog).toBeInstanceOf(HTMLDialogElement);
+    expect(dialog).toHaveAttribute('open');
     expect(closeButton).toHaveFocus();
 
+    const additionalButton = document.createElement('button');
+    additionalButton.textContent = 'Additional dialog action';
+    dialog.append(additionalButton);
+
     await user.tab();
-    expect(closeButton).toHaveFocus();
-    await user.tab({ shift: true });
-    expect(closeButton).toHaveFocus();
+    expect(additionalButton).toHaveFocus();
   });
 
   it('closes the details dialog and restores focus from its close button', async () => {
@@ -162,7 +165,10 @@ describe('BalanceOverview', () => {
       name: /Escape appointment/,
     });
     await user.click(transactionButton);
-    await user.keyboard('{Escape}');
+    fireEvent(
+      screen.getByRole('dialog', { name: 'Transaction Details' }),
+      new Event('cancel', { bubbles: true, cancelable: true }),
+    );
 
     expect(
       screen.queryByRole('dialog', { name: 'Transaction Details' }),

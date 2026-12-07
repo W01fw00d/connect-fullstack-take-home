@@ -20,93 +20,47 @@ export function TransactionDetails({
   const display = getTransactionDisplay(transaction.type, transaction.status);
   const statusClass = getStatusClass(transaction.status);
   const titleId = useId();
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const closeDialog = () => {
+    const dialog = dialogRef.current;
+    if (dialog?.open) dialog.close();
+    onClose();
+  };
 
   useEffect(() => {
-    const previousActiveElement = document.activeElement;
     const dialog = dialogRef.current;
-    closeButtonRef.current?.focus();
+    if (!dialog) return;
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-        return;
-      }
-      if (event.key !== 'Tab' || !dialog) return;
-
-      const focusableElements = Array.from(
-        dialog.querySelectorAll<HTMLElement>(
-          'a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), iframe, object, embed, [contenteditable="true"], [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((element) => element.tabIndex >= 0);
-      const firstFocusable = focusableElements[0];
-      const lastFocusable = focusableElements[focusableElements.length - 1];
-
-      if (!firstFocusable) {
-        event.preventDefault();
-        dialog.focus();
-        return;
-      }
-
-      if (!dialog.contains(document.activeElement)) {
-        event.preventDefault();
-        (event.shiftKey ? lastFocusable : firstFocusable).focus();
-      } else if (event.shiftKey && document.activeElement === firstFocusable) {
-        event.preventDefault();
-        lastFocusable.focus();
-      } else if (!event.shiftKey && document.activeElement === lastFocusable) {
-        event.preventDefault();
-        firstFocusable.focus();
-      }
-    };
-
-    const handleFocusIn = (event: FocusEvent) => {
-      if (
-        dialog &&
-        event.target instanceof Node &&
-        !dialog.contains(event.target)
-      ) {
-        closeButtonRef.current?.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    document.addEventListener('focusin', handleFocusIn);
+    dialog.showModal();
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.removeEventListener('focusin', handleFocusIn);
-      if (
-        previousActiveElement instanceof HTMLElement &&
-        previousActiveElement.isConnected
-      ) {
-        previousActiveElement.focus();
-      }
+      if (dialog.open) dialog.close();
     };
-  }, [onClose]);
+  }, []);
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div
-        ref={dialogRef}
-        className={styles.panel}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-      >
+    <dialog
+      ref={dialogRef}
+      className={styles.overlay}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        closeDialog();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) closeDialog();
+      }}
+    >
+      <div className={styles.panel}>
         <div className={styles.header}>
           <h2 className={styles.title} id={titleId}>
             Transaction Details
           </h2>
           <button
-            ref={closeButtonRef}
             type="button"
             className={styles.closeBtn}
             aria-label="Close transaction details"
-            onClick={onClose}
+            onClick={closeDialog}
           >
             &times;
           </button>
@@ -159,7 +113,7 @@ export function TransactionDetails({
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
