@@ -205,6 +205,33 @@ describe('useTransactions', () => {
     expect(result.current.data).toEqual(previousPage);
   });
 
+  it.each([
+    ['supplier', 1002, 'all'],
+    ['filter', 1001, 'sales'],
+  ] satisfies Array<[string, number, TransactionFilter]>)(
+    'does not retain previous results when a request for a different %s fails',
+    async (_scope, supplierId, filter) => {
+      mockFetchTransactions
+        .mockResolvedValueOnce(emptyPage)
+        .mockRejectedValueOnce(new Error('Network unavailable'));
+
+      const { result, rerender } = renderHook(
+        (props: { supplierId: number; filter: TransactionFilter }) =>
+          useTransactions(props.supplierId, props.filter, 0),
+        {
+          initialProps: { supplierId: 1001, filter: 'all' },
+          wrapper: createWrapper(),
+        },
+      );
+
+      await waitFor(() => expect(result.current.data).toEqual(emptyPage));
+      rerender({ supplierId, filter });
+      await waitFor(() => expect(result.current.isError).toBe(true));
+
+      expect(result.current.data).toBeUndefined();
+    },
+  );
+
   it('keeps previous data while supplier and filter results are loading', async () => {
     let resolveSalesFilter:
       ((response: TransactionListResponse) => void) | undefined;

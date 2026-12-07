@@ -259,6 +259,7 @@ describe('BalanceOverview', () => {
         {
           page,
           totalPages: 3,
+          isLoading: pageRequestPending && page > 0,
           isFetching: pageRequestPending && page > 0,
         },
       ),
@@ -302,21 +303,26 @@ describe('BalanceOverview', () => {
     );
   });
 
-  it('keeps previous rows and pagination available to retry a failed page', () => {
+  it('keeps previous rows visible after a page failure and during its retry', () => {
     const previousPageTransaction = createTransaction({
       reference: 'Previous page appointment',
     });
-    const refetch = vi.fn();
+    let retryPending = false;
+    const refetch = vi.fn(() => {
+      retryPending = true;
+    });
     mockUseTransactions.mockImplementation((_supplierId, _filter, page) =>
       makeQueryResult([previousPageTransaction], {
         page: 0,
         totalPages: 3,
-        isError: page === 1,
+        isError: page === 1 && !retryPending,
+        isLoading: retryPending,
+        isFetching: retryPending,
         refetch,
       }),
     );
 
-    render(<BalanceOverview supplierId={1001} />);
+    const { rerender } = render(<BalanceOverview supplierId={1001} />);
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
 
     expect(screen.getByText('Previous page appointment')).toBeInTheDocument();
@@ -336,5 +342,12 @@ describe('BalanceOverview', () => {
     fireEvent.click(within(pagination).getByRole('button', { name: 'Page 2' }));
 
     expect(refetch).toHaveBeenCalledOnce();
+    rerender(<BalanceOverview supplierId={1001} />);
+
+    expect(screen.getByText('Previous page appointment')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Loading transactions...',
+    );
+    expect(screen.getByRole('button', { name: 'Page 2' })).toBeDisabled();
   });
 });

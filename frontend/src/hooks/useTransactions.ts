@@ -30,17 +30,26 @@ export function useTransactions(
     refetchOnWindowFocus: false,
   });
 
-  const [lastSuccessfulData, setLastSuccessfulData] =
-    useState<TransactionListResponse>();
+  const [lastSuccessfulData, setLastSuccessfulData] = useState<{
+    supplierId: number;
+    filter: TransactionFilter;
+    data: TransactionListResponse;
+  }>();
 
   useEffect(() => {
     if (query.data && !query.isPlaceholderData) {
-      setLastSuccessfulData(query.data);
+      setLastSuccessfulData({ supplierId, filter, data: query.data });
     }
-  }, [query.data, query.isPlaceholderData]);
+  }, [query.data, query.isPlaceholderData, supplierId, filter]);
+
+  const retainedData =
+    lastSuccessfulData?.supplierId === supplierId &&
+    lastSuccessfulData.filter === filter
+      ? lastSuccessfulData.data
+      : undefined;
 
   return {
     ...query,
-    data: query.data ?? lastSuccessfulData,
+    data: query.data ?? retainedData,
   };
 }
