@@ -20,6 +20,7 @@
 }
 
 .pageButton[aria-current='page'] {
+  --button-focus-color: var(--color-surface);
   background: var(--color-text-primary);
   color: var(--color-surface);
 }
@@ -37,8 +38,18 @@
 
 @media (forced-colors: active) {
   .pageButton[aria-current='page'] {
+    forced-color-adjust: none;
+    background: Highlight;
     border-color: Highlight;
-    outline: 2px solid Highlight;
-    outline-offset: -3px;
+    color: HighlightText;
+  }
+
+  .pageButton[aria-current='page']:disabled {
+    color: GrayText;
+    background: ButtonFace;
+  }
+
+  .pageButton[aria-current='page']:focus-visible {
+    --button-focus-color: HighlightText;
   }
 }
