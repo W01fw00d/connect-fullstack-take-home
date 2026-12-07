@@ -36,7 +36,10 @@ describe('TransactionCard', () => {
     render(<TransactionCard transaction={transaction} onClick={onClick} />);
     fireEvent.click(screen.getByText('REF-1'));
 
-    expect(onClick).toHaveBeenCalledWith(transaction);
+    expect(onClick).toHaveBeenCalledWith(
+      transaction,
+      screen.getByRole('button'),
+    );
   });
 
   it.each([
@@ -62,7 +65,7 @@ describe('TransactionCard', () => {
       expect(control).toHaveFocus();
       await user.keyboard(key);
 
-      expect(onClick).toHaveBeenCalledWith(transaction);
+      expect(onClick).toHaveBeenCalledWith(transaction, control);
     },
   );
 

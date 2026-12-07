@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type RefObject } from 'react';
 import type { TransactionEntry } from '../../types/transaction';
 import { formatCurrency } from '../BalanceOverview/balanceUtils';
 import {
@@ -15,11 +15,15 @@ import styles from './TransactionDetails.module.css';
 
 type TransactionDetailsProps = {
   transaction: TransactionEntry;
+  opener: HTMLButtonElement;
+  fallbackFocusRef: RefObject<HTMLButtonElement>;
   onClose: () => void;
 };
 
 export function TransactionDetails({
   transaction,
+  opener,
+  fallbackFocusRef,
   onClose,
 }: TransactionDetailsProps) {
   const display = getTransactionDisplay(transaction.type, transaction.status);
@@ -40,8 +44,13 @@ export function TransactionDetails({
     dialog.showModal();
     return () => {
       if (dialog.open) dialog.close();
+      if (opener.isConnected && !opener.matches(':disabled')) {
+        opener.focus();
+      } else {
+        fallbackFocusRef.current?.focus();
+      }
     };
-  }, []);
+  }, [opener, fallbackFocusRef]);
 
   return (
     <dialog

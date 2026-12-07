@@ -119,7 +119,7 @@ describe('BalanceOverview', () => {
     expect(additionalButton).toHaveFocus();
   });
 
-  it('closes the details dialog and restores focus from its close button', async () => {
+  it('restores focus to the transaction card even when clicking it did not focus it', async () => {
     const transaction = createTransaction({
       reference: 'Closable appointment',
     });
@@ -135,7 +135,11 @@ describe('BalanceOverview', () => {
     const transactionButton = screen.getByRole('button', {
       name: /Closable appointment/,
     });
-    await user.click(transactionButton);
+    const filterButton = screen.getByRole('button', { name: 'All' });
+    filterButton.focus();
+    fireEvent.click(
+      within(transactionButton).getByText('Closable appointment'),
+    );
 
     const dialog = screen.getByRole('dialog', { name: 'Transaction Details' });
     await user.click(
@@ -174,6 +178,31 @@ describe('BalanceOverview', () => {
       screen.queryByRole('dialog', { name: 'Transaction Details' }),
     ).not.toBeInTheDocument();
     expect(transactionButton).toHaveFocus();
+  });
+
+  it('moves focus to the selected filter when a fetch closes details and disables its opener', async () => {
+    const transaction = createTransaction();
+    mockUseTransactions.mockReturnValue(makeQueryResult([transaction]));
+    const { rerender } = render(<BalanceOverview supplierId={1001} />);
+    const user = userEvent.setup();
+    const opener = screen.getByRole('button', { name: /REF-1/ });
+
+    await user.click(opener);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    mockUseTransactions.mockReturnValue(
+      makeQueryResult([transaction], { isFetching: true }),
+    );
+    rerender(<BalanceOverview supplierId={1001} />);
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(opener).toBeDisabled();
+    const selectedFilter = screen.getByRole('button', {
+      name: 'All',
+      pressed: true,
+    });
+    expect(selectedFilter).toBeEnabled();
+    expect(selectedFilter).toHaveFocus();
   });
 
   it('identifies retained results and closes details while a new filter loads', () => {
