@@ -106,12 +106,15 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
           <div className={styles.state}>No transactions found.</div>
         ))}
 
-      <PageNavigation
-        currentPage={isError && data ? data.page : page}
-        totalPages={data?.totalPages ?? 0}
-        disabled={isBusy}
-        onPageChange={handlePageChange}
-      />
+      {data && (
+        <PageNavigation
+          currentPage={isError ? data.page : page}
+          totalPages={data.totalPages}
+          disabled={isBusy}
+          onPageChange={handlePageChange}
+          resultData={isPlaceholderData ? undefined : data}
+        />
+      )}
 
       {selection && !isBusy && (
         <TransactionDetails
