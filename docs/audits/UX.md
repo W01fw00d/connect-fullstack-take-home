@@ -10,23 +10,57 @@ This audit covers the single rendered frontend screen and its initial ledger, fi
 
 Evidence came from frontend source, the seeded transaction data returned by the local API, and a live Chromium walkthrough at desktop width (1440px) and an emulated 390 × 844 CSS-pixel viewport. The walkthrough sampled the initial list, `Sales`, `Payouts`, the empty `Balance Payments` filter, and a transaction-details panel. No users were recruited, so impacts below are reasoned user risks rather than measured task outcomes.
 
+The additions in this update are source-based proposals reflecting the design decisions recorded below; they were not separately verified in a new live walkthrough or participant study.
+
 ## Prioritized initiatives
 
 ### Medium — Filter changes and empty results give little feedback
 
-**Evidence:** `FilterTabs` requests `styles.active` for the selected item, but `FilterTabs.module.css` defines no `.active` rule (`frontend/src/components/FilterTabs/FilterTabs.tsx:21-27`, `frontend/src/components/FilterTabs/FilterTabs.module.css:7-20`). In the live view, selected and unselected filters had the same white background and border. Selecting `Balance Payments` produced only `No transactions found.` (`frontend/src/components/BalanceOverview/BalanceOverview.tsx:91-100`); it did not identify the active filter or suggest what to do next. `Balance Payments` and `Other` are also vague category names without explanatory copy (`frontend/src/components/BalanceOverview/balanceUtils.ts:11-18`).
+**Evidence:** `FilterTabs` requests `styles.active` for the selected item, but `FilterTabs.module.css` defines no `.active` rule (`frontend/src/components/FilterTabs/FilterTabs.tsx:21-27`, `frontend/src/components/FilterTabs/FilterTabs.module.css:7-20`). In the live view, selected and unselected filters had the same white background and border. Pagination uses a 4px radius and a dark selected-page fill, unlike the 20px filter-tab radius (`frontend/src/components/PageNavigation/PageNavigation.module.css:10-24`). Selecting `Balance Payments` produced only `No transactions found.` (`frontend/src/components/BalanceOverview/BalanceOverview.tsx:91-100`); it did not identify the active filter or suggest what to do next. `Balance Payments` and `Other` are also vague category names without explanatory copy (`frontend/src/components/BalanceOverview/balanceUtils.ts:11-18`).
 
 **User impact:** After changing a filter, a user can lose track of which subset is on screen. An empty view does not distinguish “nothing in this category” from “no ledger activity,” nor point toward a useful next action.
 
-**Proposed fix:** Give the active filter a clear visual treatment. Make the empty message specific to the current selection and provide a simple way back to all transactions (for example, `No balance payments found. View all transactions`). Review category wording with supplier users; use a plain-language alternative such as `Incoming payments` only if it matches the business definition.
+**Proposed fix:** Give the active filter a clear visual treatment and use a shared 20px pill shape and selected/unselected styling for filters and pagination, reusing the current dark selected-page fill; keep disabled navigation visually distinct. Make the empty message specific to the current selection and provide a simple way back to all transactions (for example, `No balance payments found. View all transactions`). Review category wording with supplier users; use a plain-language alternative such as `Incoming payments` only if it matches the business definition.
 
 ### Medium — Pagination does not show the user's position in the ledger
 
-**Evidence:** The live API returned 32 transactions over four pages, but the UI shows only `Previous`, page numbers, and `Next` (`frontend/src/components/PageNavigation/PageNavigation.tsx:21-62`). `BalanceOverview` passes the page count but not the result count (`frontend/src/components/BalanceOverview/BalanceOverview.tsx:102-107`).
+**Evidence:** The live API returned 32 transactions over four pages, but the UI shows only `Previous`, page numbers, and `Next` (`frontend/src/components/PageNavigation/PageNavigation.tsx:21-62`). `BalanceOverview` passes the page count but not the result count (`frontend/src/components/BalanceOverview/BalanceOverview.tsx:102-107`). The navigation follows the list in normal document flow and has no sticky or fixed positioning (`frontend/src/components/BalanceOverview/BalanceOverview.tsx:91-107`, `frontend/src/components/PageNavigation/PageNavigation.module.css:1-8`), so its screen position varies with the number of visible results and it scrolls out of view with long lists.
 
 **User impact:** Users cannot tell how many transactions match the current filter or how much history remains, and must infer their position from page numbers alone.
 
-**Proposed fix:** Add a compact result summary, such as `Showing 1–10 of 32 transactions`, updated for the active filter and page. Consider search or date-range controls only if supplier workflows show that page-by-page scanning is insufficient.
+**Proposed fix:** Add a compact result summary, such as `Showing 1–10 of 32 transactions`, updated for the active filter and page. Keep pagination in a compact bar pinned to the viewport bottom on desktop and narrow screens, including short result sets, and reserve enough space so it does not cover the final transaction. Consider search or date-range controls only if supplier workflows show that page-by-page scanning is insufficient.
+
+### Medium — Add consistent breathing room to controls and ledger rows
+
+**Evidence:** The global stylesheet resets margins and padding to zero (`frontend/src/App.css:41-47`). The app shell and `BalanceOverview` container define no inner page gutters (`frontend/src/App.css:57-60`, `frontend/src/components/BalanceOverview/BalanceOverview.module.css:1-4`). Filter buttons define no padding (`frontend/src/components/FilterTabs/FilterTabs.module.css:7-16`), and transaction rows and date-group headers also define no inner padding (`frontend/src/components/TransactionCard/TransactionCard.module.css:1-10`, `frontend/src/components/TransactionsList/TransactionsList.module.css:14-20`). Pagination buttons do have padding and date groups have gaps, so spacing is inconsistent rather than absent everywhere (`frontend/src/components/PageNavigation/PageNavigation.module.css:10-19`, `frontend/src/components/TransactionsList/TransactionsList.module.css:1-5`).
+
+**User impact:** Controls and ledger content can feel cramped, making the visual hierarchy harder to scan and the screen less polished.
+
+**Proposed fix:** Apply a consistent rhythm using the existing spacing tokens: add page-edge gutters and padding to filter controls, transaction-row content, and date-group headers. Preserve the current date-group cards and divider-separated rows rather than splitting each transaction into a separate card.
+
+### Medium — Make transaction details full-screen on narrow screens
+
+**Evidence:** The details panel is full-height with a width of 420px and `max-width: 100%`, but has no narrow-screen breakpoint (`frontend/src/components/TransactionDetails/TransactionDetails.module.css:10-19`). It already fills a 390px viewport; at widths above 420px it remains 420px wide, leaving part of the underlying screen visible.
+
+**User impact:** On narrow screens, the partial-width drawer can feel like an incomplete transition when the intended task is to inspect one transaction's details.
+
+**Proposed fix:** Make the panel full-screen at viewport widths up to 600px and retain the side-panel presentation on wider screens. The existing 390px layout already occupies the full width, so validate the change particularly between 421px and 600px.
+
+### Medium — Make transaction loading transitions unmistakable
+
+**Evidence:** During `isLoading` or `isFetching`, the screen inserts an inline `Loading transactions...` status (`frontend/src/components/BalanceOverview/BalanceOverview.tsx:28-33, 78-83`). Previous query results are retained while a new page or filter loads (`frontend/src/hooks/useTransactions.ts:25-30`), and remain rendered underneath the status (`frontend/src/components/BalanceOverview/BalanceOverview.tsx:91-100`). There is no page-wide translucent overlay.
+
+**User impact:** The inline message is easy to overlook and does not visually communicate that interaction is paused; previous results remain fully visible while the request is in progress, despite the explanatory status text.
+
+**Proposed fix:** For every transaction fetch, show a fixed, viewport-centered loading message over a translucent gray layer and prevent interaction until the request finishes. Keep the previous results visible but dimmed underneath the layer so users retain context.
+
+### Low — Add a recognizable browser-tab icon
+
+**Evidence:** `frontend/index.html` sets the page title but contains no favicon reference (`frontend/index.html:1-13`), and there are no existing files under `frontend/public/`.
+
+**User impact:** The browser tab lacks the app's appointment identity, making it less recognizable among open tabs or when revisiting it.
+
+**Proposed fix:** Create a stable static favicon inspired by the appointment emoji `💇`, designed to remain recognizable at small tab sizes, and reference it from the document head.
 
 ## Non-prioritized initiatives
 
@@ -78,7 +112,7 @@ These decisions are not part of the current implementation priorities. If produc
 ## Recommended follow-up
 
 1. Validate category wording and filter/empty-state feedback with the product owner and representative supplier operators.
-2. Prototype the active-filter treatment and result summary; test representative tasks such as identifying the selected subset and finding relevant transactions across pages.
-3. Recheck the affected states at desktop and narrow viewport widths after changes. This audit found no horizontal overflow at the emulated 390px viewport; it is not evidence that every device or user task has been validated.
+2. Prototype the shared filter/pagination states, result summary and pinned position, consistent spacing, narrow-screen details panel, and loading overlay; test representative ledger-review tasks.
+3. Check the favicon and affected states at desktop and narrow viewport widths after changes. This audit found no horizontal overflow at the emulated 390px viewport; it is not evidence that every device or user task has been validated.
 
 The findings are a heuristic UX review, not a usability certification. No application source was changed as part of this audit.
