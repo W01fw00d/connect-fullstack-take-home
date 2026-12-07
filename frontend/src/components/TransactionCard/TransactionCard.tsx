@@ -9,7 +9,7 @@ import styles from './TransactionCard.module.css';
 
 type TransactionCardProps = {
   transaction: TransactionEntry;
-  onClick: (transaction: TransactionEntry) => void;
+  onClick: (transaction: TransactionEntry, opener: HTMLButtonElement) => void;
   isDisabled?: boolean;
 };
 
@@ -31,7 +31,7 @@ export function TransactionCard({
       className={styles.card}
       aria-label={accessibleName}
       disabled={isDisabled}
-      onClick={() => onClick(transaction)}
+      onClick={(event) => onClick(transaction, event.currentTarget)}
     >
       <span className={styles.icon} aria-hidden="true">
         {display.icon}

@@ -1,3 +1,4 @@
+import { useEffect, useId, useRef, type RefObject } from 'react';
 import type { TransactionEntry } from '../../types/transaction';
 import { formatCurrency } from '../BalanceOverview/balanceUtils';
 import {
@@ -5,37 +6,78 @@ import {
   getStatusLabel,
   getStatusClass,
 } from '../TransactionCard/transactionCardUtils';
+import {
+  formatCommissionPercent,
+  formatPaymentMethod,
+} from './TransactionDetailsUtils';
+import { DetailRow } from './DetailRow';
 import styles from './TransactionDetails.module.css';
-import { useEffect } from 'react';
 
 type TransactionDetailsProps = {
   transaction: TransactionEntry;
+  opener: HTMLButtonElement;
+  fallbackFocusRef: RefObject<HTMLButtonElement>;
   onClose: () => void;
 };
 
 export function TransactionDetails({
   transaction,
+  opener,
+  fallbackFocusRef,
   onClose,
 }: TransactionDetailsProps) {
   const display = getTransactionDisplay(transaction.type, transaction.status);
   const statusClass = getStatusClass(transaction.status);
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const closeDialog = () => {
+    const dialog = dialogRef.current;
+    if (dialog?.open) dialog.close();
+    onClose();
+  };
 
   useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      if (opener.isConnected && !opener.matches(':disabled')) {
+        opener.focus();
+      } else {
+        fallbackFocusRef.current?.focus();
+      }
     };
-    document.addEventListener('keydown', handleEscape);
-    return () => document.removeEventListener('keydown', handleEscape);
-  }, [onClose]);
+  }, [opener, fallbackFocusRef]);
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.panel} onClick={(e) => e.stopPropagation()}>
+    <dialog
+      ref={dialogRef}
+      className={styles.overlay}
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        closeDialog();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) closeDialog();
+      }}
+    >
+      <div className={styles.panel}>
         <div className={styles.header}>
-          <p className={styles.title}>Transaction Details</p>
-          <span className={styles.closeBtn} onClick={onClose}>
+          <h2 className={styles.title} id={titleId}>
+            Transaction Details
+          </h2>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            aria-label="Close transaction details"
+            onClick={closeDialog}
+          >
             &times;
-          </span>
+          </button>
         </div>
 
         <div className={styles.body}>
@@ -85,25 +127,6 @@ export function TransactionDetails({
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
-}
-
-function DetailRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className={styles.row}>
-      <span className={styles.rowLabel}>{label}</span>
-      <span className={styles.rowValue}>{value}</span>
-    </div>
-  );
-}
-
-function formatPaymentMethod(method: string): string {
-  return method.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
-function formatCommissionPercent(fee: number, gross: number): string {
-  if (gross === 0) return '0%';
-  const pct = (fee / gross) * 100;
-  return `${pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(1)}%`;
 }
