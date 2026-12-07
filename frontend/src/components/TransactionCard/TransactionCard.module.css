@@ -16,6 +16,10 @@
   cursor: pointer;
 }
 
+.card:not(:disabled):hover {
+  background-color: var(--color-bg);
+}
+
 .card:disabled {
   cursor: not-allowed;
 }
