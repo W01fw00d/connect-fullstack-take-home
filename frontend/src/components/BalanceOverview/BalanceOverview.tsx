@@ -117,19 +117,21 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
         ))}
 
       {data && (
-        <div className={styles.navigationBar}>
-          {!isPlaceholderData && (
-            <p className={styles.resultRange}>
-              Showing {firstResult}–{lastResult} of {totalElements} transactions
-            </p>
-          )}
-          <PageNavigation
-            currentPage={isError ? data.page : page}
-            totalPages={data.totalPages}
-            disabled={isBusy}
-            onPageChange={handlePageChange}
-          />
-        </div>
+        <PageNavigation
+          currentPage={isError ? data.page : page}
+          totalPages={data.totalPages}
+          disabled={isBusy}
+          onPageChange={handlePageChange}
+          resultRange={
+            isPlaceholderData
+              ? undefined
+              : {
+                  first: firstResult,
+                  last: lastResult,
+                  total: totalElements,
+                }
+          }
+        />
       )}
 
       {selection && !isBusy && (
