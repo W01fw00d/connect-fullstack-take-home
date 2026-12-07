@@ -3,7 +3,7 @@
   --color-surface: #ffffff;
   --color-text-primary: #1a1a1a;
   --color-text-secondary: #666666;
-  --color-text-muted: #999999;
+  --color-text-muted: #555555;
   --color-border: #e0e0e0;
   --color-accent: #4a90d9;
   --color-accent-hover: #3a7bc8;
@@ -13,7 +13,7 @@
   --color-badge-completed: #e8f5e9;
   --color-badge-completed-text: #2e7d32;
   --color-badge-cancelled: #fff3e0;
-  --color-badge-cancelled-text: #e65100;
+  --color-badge-cancelled-text: #bf360c;
   --color-badge-failed: #ffebee;
   --color-badge-failed-text: #c62828;
   --color-badge-paid: #e3f2fd;
