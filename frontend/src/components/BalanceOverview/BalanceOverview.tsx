@@ -88,8 +88,7 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
         </div>
       )}
 
-      {!isLoading &&
-        data &&
+      {data &&
         (transactions.length > 0 ? (
           <TransactionsList
             transactions={transactions}
