@@ -21,14 +21,21 @@ export function TransactionCard({
   const display = getTransactionDisplay(transaction.type, transaction.status);
   const statusClass = getStatusClass(transaction.status);
   const isNegative = transaction.amount < 0;
+  const identifier =
+    transaction.reference || transaction.description || transaction.id;
+  const accessibleName = `Open ${display.label.toLowerCase()} transaction ${identifier}, amount ${formatCurrency(transaction.amount)}, status ${getStatusLabel(transaction.status)}`;
 
   return (
-    <div
+    <button
+      type="button"
       className={styles.card}
-      aria-disabled={isDisabled}
-      onClick={isDisabled ? undefined : () => onClick(transaction)}
+      aria-label={accessibleName}
+      disabled={isDisabled}
+      onClick={() => onClick(transaction)}
     >
-      <div className={styles.icon}>{display.icon}</div>
+      <div className={styles.icon} aria-hidden="true">
+        {display.icon}
+      </div>
       <div className={styles.content}>
         <div className={styles.label}>{display.label}</div>
         <div className={styles.detail}>
@@ -45,6 +52,6 @@ export function TransactionCard({
           {getStatusLabel(transaction.status)}
         </span>
       </div>
-    </div>
+    </button>
   );
 }
