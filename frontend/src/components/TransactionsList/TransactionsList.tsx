@@ -10,7 +10,10 @@ import styles from './TransactionsList.module.css';
 
 type TransactionsListProps = {
   transactions: TransactionEntry[];
-  onTransactionClick: (transaction: TransactionEntry) => void;
+  onTransactionClick: (
+    transaction: TransactionEntry,
+    opener: HTMLButtonElement,
+  ) => void;
   isDisabled?: boolean;
 };
 

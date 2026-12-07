@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import type {
   TransactionEntry,
   TransactionFilter,
@@ -17,8 +17,11 @@ type BalanceOverviewProps = {
 export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
   const [filter, setFilter] = useState<TransactionFilter>('all');
   const [pagination, setPagination] = useState({ supplierId, page: 0 });
-  const [selectedTransaction, setSelectedTransaction] =
-    useState<TransactionEntry | null>(null);
+  const [selection, setSelection] = useState<{
+    transaction: TransactionEntry;
+    opener: HTMLButtonElement;
+  } | null>(null);
+  const activeFilterRef = useRef<HTMLButtonElement>(null);
 
   const page = pagination.supplierId === supplierId ? pagination.page : 0;
   useEffect(() => {
@@ -31,12 +34,15 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
   const transactions = useMemo(() => data?.transactions ?? [], [data]);
   const isBusy = isLoading || isFetching;
 
-  const handleTransactionClick = useCallback((tx: TransactionEntry) => {
-    setSelectedTransaction(tx);
-  }, []);
+  const handleTransactionClick = useCallback(
+    (transaction: TransactionEntry, opener: HTMLButtonElement) => {
+      setSelection({ transaction, opener });
+    },
+    [],
+  );
 
   const handleCloseDetails = useCallback(() => {
-    setSelectedTransaction(null);
+    setSelection(null);
   }, []);
 
   const handleFilterChange = useCallback(
@@ -44,14 +50,14 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
       if (nextFilter === filter) return;
       setFilter(nextFilter);
       setPagination({ supplierId, page: 0 });
-      setSelectedTransaction(null);
+      setSelection(null);
     },
     [filter, supplierId],
   );
 
   useEffect(() => {
     if (isBusy) {
-      setSelectedTransaction(null);
+      setSelection(null);
     }
   }, [isBusy]);
 
@@ -72,6 +78,7 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
 
       <FilterTabs
         activeFilter={filter}
+        activeFilterRef={activeFilterRef}
         disabled={isBusy}
         onFilterChange={handleFilterChange}
       />
@@ -106,9 +113,11 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
         onPageChange={handlePageChange}
       />
 
-      {selectedTransaction && !isBusy && (
+      {selection && !isBusy && (
         <TransactionDetails
-          transaction={selectedTransaction}
+          transaction={selection.transaction}
+          opener={selection.opener}
+          fallbackFocusRef={activeFilterRef}
           onClose={handleCloseDetails}
         />
       )}

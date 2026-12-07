@@ -14,7 +14,14 @@ describe('TransactionDetails', () => {
       netAmount: 35.7,
     });
 
-    render(<TransactionDetails transaction={transaction} onClose={onClose} />);
+    render(
+      <TransactionDetails
+        transaction={transaction}
+        opener={document.createElement('button')}
+        fallbackFocusRef={{ current: null }}
+        onClose={onClose}
+      />,
+    );
 
     expect(screen.getByText('Transaction Details')).toBeInTheDocument();
     expect(screen.getByText('Appointment reference')).toBeInTheDocument();
@@ -32,6 +39,8 @@ describe('TransactionDetails', () => {
     render(
       <TransactionDetails
         transaction={createTransaction()}
+        opener={document.createElement('button')}
+        fallbackFocusRef={{ current: null }}
         onClose={onClose}
       />,
     );
