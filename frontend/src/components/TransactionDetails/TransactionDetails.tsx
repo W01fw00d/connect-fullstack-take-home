@@ -10,6 +10,7 @@ import {
   formatCommissionPercent,
   formatPaymentMethod,
 } from './TransactionDetailsUtils';
+import { DetailRow } from './DetailRow';
 import styles from './TransactionDetails.module.css';
 
 type TransactionDetailsProps = {
@@ -118,14 +119,5 @@ export function TransactionDetails({
         </div>
       </div>
     </dialog>
-  );
-}
-
-function DetailRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className={styles.row}>
-      <span className={styles.rowLabel}>{label}</span>
-      <span className={styles.rowValue}>{value}</span>
-    </div>
   );
 }
