@@ -73,8 +73,8 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
   );
 
   return (
-    <div className={styles.container}>
-      <div className={styles.heading}>Balance Overview</div>
+    <main className={styles.container}>
+      <h1 className={styles.heading}>Balance Overview</h1>
 
       <FilterTabs
         activeFilter={filter}
@@ -121,6 +121,6 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
           onClose={handleCloseDetails}
         />
       )}
-    </div>
+    </main>
   );
 }

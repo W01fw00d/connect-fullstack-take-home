@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import type { TransactionEntry } from '../../types/transaction';
 import {
   groupTransactionsByDate,
@@ -28,13 +28,20 @@ export function TransactionsList({
     () => groupTransactionsByDate(transactions),
     [transactions],
   );
+  const dateHeadingId = useId();
 
   return (
     <div className={styles.list}>
-      {Array.from(grouped.entries()).map(([date, group]) => (
-        <div key={date} className={styles.dateGroup}>
+      {Array.from(grouped.entries()).map(([date, group], index) => (
+        <section
+          key={date}
+          className={styles.dateGroup}
+          aria-labelledby={`${dateHeadingId}-${index}`}
+        >
           <div className={styles.dateHeader}>
-            <span className={styles.dateLabel}>{formatDate(date)}</span>
+            <h2 className={styles.dateLabel} id={`${dateHeadingId}-${index}`}>
+              {formatDate(date)}
+            </h2>
             <span className={styles.dateTotal}>
               {formatCurrency(group[0].dailyClosingBalance)}
             </span>
@@ -49,7 +56,7 @@ export function TransactionsList({
               />
             ))}
           </div>
-        </div>
+        </section>
       ))}
     </div>
   );
