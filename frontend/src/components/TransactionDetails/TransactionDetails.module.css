@@ -34,9 +34,16 @@
   background: none;
   border: none;
   font-size: 24px;
+  font-family: inherit;
   color: var(--color-text-secondary);
   padding: var(--spacing-xs);
   line-height: 1;
+  cursor: pointer;
+}
+
+.closeBtn:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
 }
 
 .body {

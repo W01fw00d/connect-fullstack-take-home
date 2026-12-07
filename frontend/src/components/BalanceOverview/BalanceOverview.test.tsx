@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createTransaction } from '../../test/fixtures/transaction';
 import { useTransactions } from '../../hooks/useTransactions';
@@ -80,7 +81,7 @@ describe('BalanceOverview', () => {
     expect(screen.queryByText('Payout')).not.toBeInTheDocument();
   });
 
-  it('renders loaded transactions and opens and closes details', () => {
+  it('opens a named details dialog and keeps keyboard focus inside it', async () => {
     const transaction = createTransaction({
       reference: 'Loaded appointment',
       type: 'ORDER',
@@ -94,10 +95,79 @@ describe('BalanceOverview', () => {
 
     render(<BalanceOverview supplierId={1001} />);
 
-    fireEvent.click(screen.getByText('Loaded appointment'));
-    expect(screen.getByText('Transaction Details')).toBeInTheDocument();
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByText('Transaction Details')).not.toBeInTheDocument();
+    const user = userEvent.setup();
+    const transactionButton = screen.getByRole('button', {
+      name: /Loaded appointment/,
+    });
+
+    await user.click(transactionButton);
+
+    const dialog = screen.getByRole('dialog', { name: 'Transaction Details' });
+    const closeButton = within(dialog).getByRole('button', {
+      name: 'Close transaction details',
+    });
+
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(closeButton).toHaveFocus();
+
+    await user.tab();
+    expect(closeButton).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(closeButton).toHaveFocus();
+  });
+
+  it('closes the details dialog and restores focus from its close button', async () => {
+    const transaction = createTransaction({
+      reference: 'Closable appointment',
+    });
+    mockUseTransactions.mockReturnValue({
+      data: { transactions: [transaction] },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useTransactions>);
+
+    render(<BalanceOverview supplierId={1001} />);
+
+    const user = userEvent.setup();
+    const transactionButton = screen.getByRole('button', {
+      name: /Closable appointment/,
+    });
+    await user.click(transactionButton);
+
+    const dialog = screen.getByRole('dialog', { name: 'Transaction Details' });
+    await user.click(
+      within(dialog).getByRole('button', {
+        name: 'Close transaction details',
+      }),
+    );
+
+    expect(
+      screen.queryByRole('dialog', { name: 'Transaction Details' }),
+    ).not.toBeInTheDocument();
+    expect(transactionButton).toHaveFocus();
+  });
+
+  it('closes the details dialog with Escape and restores focus to its opener', async () => {
+    const transaction = createTransaction({ reference: 'Escape appointment' });
+    mockUseTransactions.mockReturnValue({
+      data: { transactions: [transaction] },
+      isLoading: false,
+      isError: false,
+    } as unknown as ReturnType<typeof useTransactions>);
+
+    render(<BalanceOverview supplierId={1001} />);
+
+    const user = userEvent.setup();
+    const transactionButton = screen.getByRole('button', {
+      name: /Escape appointment/,
+    });
+    await user.click(transactionButton);
+    await user.keyboard('{Escape}');
+
+    expect(
+      screen.queryByRole('dialog', { name: 'Transaction Details' }),
+    ).not.toBeInTheDocument();
+    expect(transactionButton).toHaveFocus();
   });
 
   it('identifies retained results and closes details while a new filter loads', () => {
