@@ -1,11 +1,8 @@
 import { useEffect, useId, useRef, type RefObject } from 'react';
 import type { TransactionEntry } from '../../types/transaction';
 import { formatCurrency } from '../BalanceOverview/balanceUtils';
-import {
-  getTransactionDisplay,
-  getStatusLabel,
-  getStatusClass,
-} from '../TransactionCard/transactionCardUtils';
+import { StatusBadge } from '../ui/statusBadge/StatusBadge';
+import { getTransactionDisplay } from '../TransactionCard/transactionCardUtils';
 import {
   formatCommissionPercent,
   formatPaymentMethod,
@@ -27,7 +24,6 @@ export function TransactionDetails({
   onClose,
 }: TransactionDetailsProps) {
   const display = getTransactionDisplay(transaction.type, transaction.status);
-  const statusClass = getStatusClass(transaction.status);
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -84,9 +80,7 @@ export function TransactionDetails({
           <div className={styles.hero}>
             <span className={styles.heroIcon}>{display.icon}</span>
             <span className={styles.heroLabel}>{display.label}</span>
-            <span className={`${styles.heroBadge} ${styles[statusClass]}`}>
-              {getStatusLabel(transaction.status)}
-            </span>
+            <StatusBadge status={transaction.status} size="large" />
           </div>
 
           <div className={styles.amount}>

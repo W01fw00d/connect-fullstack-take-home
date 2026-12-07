@@ -1,0 +1,49 @@
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 10px;
+  text-transform: capitalize;
+}
+
+.large {
+  font-size: 12px;
+  padding: 2px 10px;
+  margin-inline-start: auto;
+}
+
+.completed {
+  background: var(--color-badge-completed);
+  color: var(--color-badge-completed-text);
+}
+
+.cancelled {
+  background: var(--color-badge-cancelled);
+  color: var(--color-badge-cancelled-text);
+}
+
+.failed {
+  background: var(--color-badge-failed);
+  color: var(--color-badge-failed-text);
+}
+
+.paid {
+  background: var(--color-badge-paid);
+  color: var(--color-badge-paid-text);
+}
+
+.received {
+  background: var(--color-badge-received);
+  color: var(--color-badge-received-text);
+}
+
+.refunded {
+  background: var(--color-badge-refunded);
+  color: var(--color-badge-refunded-text);
+}
+
+.reversed {
+  background: var(--color-badge-reversed);
+  color: var(--color-badge-reversed-text);
+}

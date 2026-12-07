@@ -1,10 +1,8 @@
 import type { TransactionEntry } from '../../types/transaction';
 import { formatCurrency } from '../BalanceOverview/balanceUtils';
-import {
-  getTransactionDisplay,
-  getStatusLabel,
-  getStatusClass,
-} from './transactionCardUtils';
+import { StatusBadge } from '../ui/statusBadge/StatusBadge';
+import { getStatusLabel } from '../ui/statusBadge/statusBadgeUtils';
+import { getTransactionDisplay } from './transactionCardUtils';
 import styles from './TransactionCard.module.css';
 
 type TransactionCardProps = {
@@ -19,7 +17,6 @@ export function TransactionCard({
   isDisabled = false,
 }: TransactionCardProps) {
   const display = getTransactionDisplay(transaction.type, transaction.status);
-  const statusClass = getStatusClass(transaction.status);
   const isNegative = transaction.amount < 0;
   const identifier =
     transaction.reference || transaction.description || transaction.id;
@@ -48,9 +45,7 @@ export function TransactionCard({
         >
           {formatCurrency(transaction.amount)}
         </span>
-        <span className={`${styles.badge} ${styles[statusClass]}`}>
-          {getStatusLabel(transaction.status)}
-        </span>
+        <StatusBadge status={transaction.status} />
       </span>
     </button>
   );
