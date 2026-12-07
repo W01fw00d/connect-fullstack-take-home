@@ -6,6 +6,10 @@ import {
   getStatusLabel,
   getStatusClass,
 } from '../TransactionCard/transactionCardUtils';
+import {
+  formatCommissionPercent,
+  formatPaymentMethod,
+} from './TransactionDetailsUtils';
 import styles from './TransactionDetails.module.css';
 
 type TransactionDetailsProps = {
@@ -124,14 +128,4 @@ function DetailRow({ label, value }: { label: string; value: string }) {
       <span className={styles.rowValue}>{value}</span>
     </div>
   );
-}
-
-function formatPaymentMethod(method: string): string {
-  return method.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-}
-
-function formatCommissionPercent(fee: number, gross: number): string {
-  if (gross === 0) return '0%';
-  const pct = (fee / gross) * 100;
-  return `${pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(1)}%`;
 }
