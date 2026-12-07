@@ -20,7 +20,7 @@ export function FilterTabs({
   // The selected filter stays focusable when a fetch closes transaction details.
 
   return (
-    <div className={styles.tabs}>
+    <div className={styles.tabs} role="group" aria-label="Transaction filters">
       {items.map((item) => (
         <button
           key={item.value}

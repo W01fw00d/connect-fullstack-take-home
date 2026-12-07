@@ -81,6 +81,48 @@ describe('BalanceOverview', () => {
     expect(screen.queryByText('Payout')).not.toBeInTheDocument();
   });
 
+  it('exposes page, date-group, and filter semantics for screen-reader navigation', () => {
+    const transactions = [
+      createTransaction({
+        id: 'tx-first-date',
+        fulfilmentDate: '2026-12-03',
+      }),
+      createTransaction({
+        id: 'tx-second-date',
+        fulfilmentDate: '2026-12-02',
+      }),
+    ];
+    mockUseTransactions.mockReturnValue(makeQueryResult(transactions));
+
+    render(<BalanceOverview supplierId={1001} />);
+
+    const main = screen.getByRole('main');
+    expect(
+      within(main).getByRole('heading', {
+        name: 'Balance Overview',
+        level: 1,
+      }),
+    ).toBeInTheDocument();
+
+    const dateGroups = within(main).getAllByRole('region');
+    expect(dateGroups).toHaveLength(2);
+    dateGroups.forEach((dateGroup) => {
+      expect(
+        within(dateGroup).getByRole('heading', { level: 2 }),
+      ).toBeInTheDocument();
+    });
+
+    const filters = within(main).getByRole('group', {
+      name: 'Transaction filters',
+    });
+    expect(
+      within(filters).getByRole('button', { name: 'All' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    expect(
+      within(filters).getByRole('button', { name: 'Sales' }),
+    ).toHaveAttribute('aria-pressed', 'false');
+  });
+
   it('opens a native details dialog and lets additional dialog controls receive focus', async () => {
     const transaction = createTransaction({
       reference: 'Loaded appointment',

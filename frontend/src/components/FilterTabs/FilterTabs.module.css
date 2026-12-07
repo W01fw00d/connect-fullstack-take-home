@@ -15,6 +15,11 @@
   cursor: pointer;
 }
 
+.active {
+  background: var(--color-text-primary);
+  color: var(--color-surface);
+}
+
 .tab:disabled {
   cursor: not-allowed;
 }
