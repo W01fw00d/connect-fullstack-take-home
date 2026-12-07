@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 import type { TransactionFilter } from '../../types/transaction';
 import { getBalanceFilterItems } from '../BalanceOverview/balanceUtils';
+import { Button } from '../ui/button/Button';
 import styles from './FilterTabs.module.css';
 
 type FilterTabsProps = {
@@ -39,9 +40,9 @@ export function FilterTabs({
       }}
     >
       {items.map((item) => (
-        <button
+        <Button
           key={item.value}
-          className={`${styles.tab} ${activeFilter === item.value ? styles.active : ''}`}
+          selected={activeFilter === item.value}
           type="button"
           aria-pressed={activeFilter === item.value}
           ref={activeFilter === item.value ? activeFilterRef : undefined}
@@ -49,7 +50,7 @@ export function FilterTabs({
           onClick={() => onFilterChange(item.value)}
         >
           {item.label}
-        </button>
+        </Button>
       ))}
     </div>
   );
