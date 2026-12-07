@@ -33,25 +33,25 @@ export function TransactionCard({
       disabled={isDisabled}
       onClick={() => onClick(transaction)}
     >
-      <div className={styles.icon} aria-hidden="true">
+      <span className={styles.icon} aria-hidden="true">
         {display.icon}
-      </div>
-      <div className={styles.content}>
-        <div className={styles.label}>{display.label}</div>
-        <div className={styles.detail}>
+      </span>
+      <span className={styles.content}>
+        <span className={styles.label}>{display.label}</span>
+        <span className={styles.detail}>
           {transaction.reference || transaction.description}
-        </div>
-      </div>
-      <div className={styles.right}>
-        <div
+        </span>
+      </span>
+      <span className={styles.right}>
+        <span
           className={`${styles.amount} ${isNegative ? styles.negative : ''}`}
         >
           {formatCurrency(transaction.amount)}
-        </div>
+        </span>
         <span className={`${styles.badge} ${styles[statusClass]}`}>
           {getStatusLabel(transaction.status)}
         </span>
-      </div>
+      </span>
     </button>
   );
 }

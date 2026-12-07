@@ -51,12 +51,14 @@
 }
 
 .label {
+  display: block;
   font-size: 14px;
   font-weight: 500;
   color: var(--color-text-primary);
 }
 
 .detail {
+  display: block;
   font-size: 13px;
   color: var(--color-text-secondary);
   white-space: nowrap;
