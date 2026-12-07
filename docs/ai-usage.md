@@ -34,4 +34,5 @@ https://www.skills.sh/
 ## Platforms
 
 - Github Copilot
-- `CodeRabbit`: used in GitHub PRs for AI assisted code review
+- Junie (JetBrains)
+- `CodeRabbit`: used in GitHub PRs for AI assisted code review. It also generates fixes.
