@@ -25,7 +25,7 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
     setPagination({ supplierId, page: 0 });
   }, [supplierId]);
 
-  const { data, isLoading, isFetching, isError } = useTransactions(
+  const { data, isLoading, isFetching, isError, refetch } = useTransactions(
     supplierId,
     filter,
     page,
@@ -53,9 +53,13 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
 
   const handlePageChange = useCallback(
     (nextPage: number) => {
+      if (isError && nextPage === page) {
+        void refetch();
+        return;
+      }
       setPagination({ supplierId, page: nextPage });
     },
-    [supplierId],
+    [isError, page, refetch, supplierId],
   );
 
   return (
@@ -90,7 +94,7 @@ export function BalanceOverview({ supplierId }: BalanceOverviewProps) {
         ))}
 
       <PageNavigation
-        currentPage={page}
+        currentPage={isError && data ? data.page : page}
         totalPages={data?.totalPages ?? 0}
         disabled={isBusy}
         onPageChange={handlePageChange}

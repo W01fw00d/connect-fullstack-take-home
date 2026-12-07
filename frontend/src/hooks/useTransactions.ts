@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchTransactions } from '../api/transactions';
 import type {
@@ -21,11 +22,25 @@ export function useTransactions(
 ) {
   const type = filterToType[filter];
 
-  return useQuery<TransactionListResponse>({
+  const query = useQuery<TransactionListResponse>({
     queryKey: ['transactions', supplierId, filter, page],
     queryFn: ({ signal }) =>
       fetchTransactions({ supplierId, type, page, signal }),
     placeholderData: (previousData) => previousData,
     refetchOnWindowFocus: false,
   });
+
+  const [lastSuccessfulData, setLastSuccessfulData] =
+    useState<TransactionListResponse>();
+
+  useEffect(() => {
+    if (query.data && !query.isPlaceholderData) {
+      setLastSuccessfulData(query.data);
+    }
+  }, [query.data, query.isPlaceholderData]);
+
+  return {
+    ...query,
+    data: query.data ?? lastSuccessfulData,
+  };
 }

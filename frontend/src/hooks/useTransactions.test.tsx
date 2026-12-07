@@ -181,6 +181,30 @@ describe('useTransactions', () => {
     expect(result.current.isFetching).toBe(false);
   });
 
+  it('retains the last successful response when a page request fails', async () => {
+    const previousPage = {
+      ...emptyPage,
+      totalElements: 11,
+      totalPages: 2,
+    };
+    mockFetchTransactions.mockImplementation(({ page }) =>
+      page === 0
+        ? Promise.resolve(previousPage)
+        : Promise.reject(new Error('Network unavailable')),
+    );
+
+    const { result, rerender } = renderHook(
+      ({ page }) => useTransactions(1001, 'all', page),
+      { initialProps: { page: 0 }, wrapper: createWrapper() },
+    );
+
+    await waitFor(() => expect(result.current.isFetching).toBe(false));
+    rerender({ page: 1 });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(result.current.data).toEqual(previousPage);
+  });
+
   it('keeps previous data while supplier and filter results are loading', async () => {
     let resolveSalesFilter:
       ((response: TransactionListResponse) => void) | undefined;

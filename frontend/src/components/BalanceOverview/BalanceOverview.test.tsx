@@ -18,9 +18,17 @@ function makeQueryResult(
     isLoading?: boolean;
     isFetching?: boolean;
     isError?: boolean;
+    refetch?: () => void;
   } = {},
 ) {
-  const { page = 0, totalPages = 1, isLoading, isFetching, isError } = options;
+  const {
+    page = 0,
+    totalPages = 1,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+  } = options;
 
   return {
     data: {
@@ -33,6 +41,7 @@ function makeQueryResult(
     isLoading: isLoading ?? false,
     isFetching: isFetching ?? false,
     isError: isError ?? false,
+    refetch,
   } as unknown as ReturnType<typeof useTransactions>;
 }
 
@@ -236,5 +245,41 @@ describe('BalanceOverview', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Unable to load transactions. Please try again.',
     );
+  });
+
+  it('keeps previous rows and pagination available to retry a failed page', () => {
+    const previousPageTransaction = createTransaction({
+      reference: 'Previous page appointment',
+    });
+    const refetch = vi.fn();
+    mockUseTransactions.mockImplementation((_supplierId, _filter, page) =>
+      makeQueryResult([previousPageTransaction], {
+        page: 0,
+        totalPages: 3,
+        isError: page === 1,
+        refetch,
+      }),
+    );
+
+    render(<BalanceOverview supplierId={1001} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+
+    expect(screen.getByText('Previous page appointment')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Unable to load transactions. Please try again.',
+    );
+    const pagination = screen.getByRole('navigation', {
+      name: 'Transaction pagination',
+    });
+    expect(
+      within(pagination).getByRole('button', { name: 'Page 1' }),
+    ).toHaveAttribute('aria-current', 'page');
+    expect(
+      within(pagination).getByRole('button', { name: 'Page 2' }),
+    ).toBeEnabled();
+
+    fireEvent.click(within(pagination).getByRole('button', { name: 'Page 2' }));
+
+    expect(refetch).toHaveBeenCalledOnce();
   });
 });
