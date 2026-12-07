@@ -2,6 +2,8 @@
   display: flex;
   gap: var(--spacing-sm);
   overflow-x: auto;
+  padding: var(--spacing-xs) 2px;
+  scroll-padding-inline: var(--spacing-sm);
 }
 
 .tab {
@@ -11,6 +13,9 @@
   color: var(--color-text-secondary);
   font-size: 14px;
   font-family: var(--font-family);
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--spacing-sm) var(--spacing-md);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -22,4 +27,12 @@
 
 .tab:disabled {
   cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .active {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
 }

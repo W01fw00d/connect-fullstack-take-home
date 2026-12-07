@@ -14,7 +14,8 @@
   color: var(--color-text-primary);
   cursor: pointer;
   font: inherit;
-  min-width: 36px;
+  min-width: 44px;
+  min-height: 44px;
   padding: var(--spacing-xs) var(--spacing-sm);
 }
 
@@ -32,4 +33,12 @@
 .ellipsis {
   color: var(--color-text-muted);
   padding: 0 var(--spacing-xs);
+}
+
+@media (forced-colors: active) {
+  .pageButton[aria-current='page'] {
+    border-color: Highlight;
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
 }
