@@ -11,6 +11,7 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     overflow: visible;
+    margin-inline: var(--spacing-sm);
   }
 
   .tabs > button {
