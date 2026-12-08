@@ -1,4 +1,5 @@
 import type { TransactionListResponse } from '../../types/transaction';
+import { Button } from '../ui/button/Button';
 import { getPageControls } from './PageNavigationUtils';
 import styles from './PageNavigation.module.css';
 
@@ -39,15 +40,14 @@ export function PageNavigation({
       )}
       {pageControls.length > 0 && (
         <nav className={styles.pagination} aria-label="Transaction pagination">
-          <button
+          <Button
             type="button"
-            className={styles.pageButton}
             aria-label="Previous page"
             disabled={currentPage === 0 || disabled}
             onClick={() => onPageChange(currentPage - 1)}
           >
             Previous
-          </button>
+          </Button>
           {pageControls.map((pageControl, index) =>
             pageControl === null ? (
               <span
@@ -58,28 +58,27 @@ export function PageNavigation({
                 ...
               </span>
             ) : (
-              <button
+              <Button
                 key={pageControl}
                 type="button"
-                className={styles.pageButton}
+                selected={pageControl === currentPage}
                 aria-label={`Page ${pageControl + 1}`}
                 aria-current={pageControl === currentPage ? 'page' : undefined}
                 disabled={disabled}
                 onClick={() => onPageChange(pageControl)}
               >
                 {pageControl + 1}
-              </button>
+              </Button>
             ),
           )}
-          <button
+          <Button
             type="button"
-            className={styles.pageButton}
             aria-label="Next page"
             disabled={currentPage >= totalPages - 1 || disabled}
             onClick={() => onPageChange(currentPage + 1)}
           >
             Next
-          </button>
+          </Button>
         </nav>
       )}
     </div>

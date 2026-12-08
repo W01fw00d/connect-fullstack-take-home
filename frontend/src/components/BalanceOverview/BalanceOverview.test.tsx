@@ -119,6 +119,7 @@ describe('BalanceOverview', () => {
     const filters = within(main).getByRole('group', {
       name: 'Transaction filters',
     });
+    expect(within(filters).getAllByRole('button')).toHaveLength(5);
     expect(
       within(filters).getByRole('button', { name: 'All' }),
     ).toHaveAttribute('aria-pressed', 'true');

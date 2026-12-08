@@ -1,0 +1,49 @@
+.button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  font: inherit;
+}
+
+.button:not(:disabled):hover {
+  background: var(--color-bg);
+}
+
+.selected {
+  --button-focus-color: var(--color-surface);
+  background: var(--color-text-primary);
+  color: var(--color-surface);
+}
+
+.selected:not(:disabled):hover {
+  background: var(--color-text-secondary);
+}
+
+.button:disabled {
+  background: var(--color-border);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .selected {
+    forced-color-adjust: none;
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+
+  .selected:disabled {
+    background: ButtonFace;
+    color: GrayText;
+  }
+
+  .selected:focus-visible {
+    --button-focus-color: HighlightText;
+  }
+}
