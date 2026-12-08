@@ -60,3 +60,18 @@
 ---
 
 - Sync filters and pagination state with URL parameters so users can link to or revisit a specific view. Define handling for invalid or out-of-range page numbers and unsupported filter values, and document whether the URL page is one-based (for example, `http://localhost:5173/balance?page=2&filter=sales`) if the UI uses zero-based indexing internally.
+
+## Accessibility
+
+- Issue: Empty-filter results are not announced to assistive technology.
+- Proposal: Add a polite live region or status announcement to the “No transactions found.” empty state in `frontend/src/components/BalanceOverview/BalanceOverview.tsx`, and include the active filter in the result summary where useful.
+
+---
+
+- Issue: Native transaction-details dialog behavior has keyboard defects.
+- Proposal: Fix Tab focus containment while the dialog is modal and prevent Enter key activation from closing the newly opened dialog. Verify the behavior in a physical browser, because jsdom and CDP-only keyboard checks do not fully represent screen-reader and keyboard use.
+
+---
+
+- Issue: Transaction-card accessible names can differ from the visible text they describe.
+- Proposal: Ensure the explicit `aria-label` in `frontend/src/components/TransactionCard/TransactionCard.tsx` includes or matches all meaningful visible transaction information, or remove redundant text from the label while preserving the transaction type, reference, amount, and status.
