@@ -2,44 +2,40 @@
 
 ## Bugs
 
-- Issue: In `backend/src/main/java/com/challenge/transactions/domain/Transaction.java:119`, `setReferenceType` is not being used by the Upsert.
-- Fix: It would be expected to be called in `applyWebhookSnapshot`, so this field can be set or updated.
+- Issue: In `backend/src/main/java/com/challenge/transactions/domain/Transaction.java:119`, `setReferenceType` is not used by the upsert.
+- Proposal: Confirm whether webhook snapshots are expected to set or update this field. If so, apply the incoming reference type in `applyWebhookSnapshot`; define explicitly whether an absent or null incoming value should preserve the existing value or clear it.
 
 ---
 
-- Issue: `SUPPLIER_ID` should probably be a secret and not hardcoded in the source code, as we are exposing a BE internal ID.
-- Proposal: It's not a big security risk as it's an ID used to do API calls so it's exposed anyway, but it would be a sensible choice to review the need to expose it, in any case.
+- Issue: `SUPPLIER_ID` is hardcoded in the source and exposes a backend-internal identifier to the frontend. An identifier is not necessarily a secret, especially if it is already visible to the client or required for client requests.
+- Proposal: Review whether the frontend needs this configuration; externalize it if it varies by deployment, while recognizing that frontend configuration is still visible to users.
 
 ## Performance (React)
 
-- Issue: `TransactionList` component should not rerender on modal open/close
-- Proposal: Avoid storing state on a common parent component. Use a **React Context** to store the modal state, which would be only accesed by `TransactionDetails` (dialog) and `TransactionCard`. This would also reduce **prop drilling**. A library like **Zustand** or **Redux Toolkit** could also be used, althought it might be overkill to include them just for this reason alone.
+- Issue: `TransactionsList` rerenders when modal state changes in its parent.
+- Proposal: Investigate isolating modal state/rendering or memoizing the list with stable props. **React Context** may simplify sharing modal state and reduce prop drilling, but context alone does not prevent rerenders: consumers rerender when the context value changes. A state library such as **Zustand** or **Redux Toolkit** may be unnecessary for this case.
 
 ---
 
-- Issue: Use of `useMemo`, which depends of fetched data mutating.
-- Proposal: with **React 19**, **React Compiler** was introduced. It automatically memoizes
-  eligible calculations and component work. This could be a motivation for upgrading current project version from **React 18**.
+- Issue: `groupTransactionsByDate` is memoized by the `transactions` array identity, so in-place mutations are not detected and can leave the grouping stale.
+- Proposal: Keep transaction updates immutable by creating a new array when transactions change and new objects for changed transactions. Evaluate **React Compiler** separately if useful; it requires build configuration and is not enabled just by upgrading to **React 19**, so upgrading React solely to remove this `useMemo` is not recommended.
 
 # Improvements
 
 ## Testing
 
-- Implement End-to-End tests that cover the core flow of the App. This tests will run real FE, BE and H2 DDBB instances. PlayWright is a good testing library for this job, and it would also allow us to have component tests that human devs could check visually.
-
-- Visual regression tests based on screenshots. They are considered overkill for this project.
+- Implement end-to-end tests that cover the core application flow with the frontend, backend, and H2 database running together. **Playwright** is a suitable browser-testing tool.
 
 ## API
 
-- Issue: The API uses unversioned `/api/...` routes and its contract is documented manually, which makes breaking changes harder to manage and can cause the backend and frontend to drift.
-- Proposal: Introduce an explicit API version (for example, `/api/v1`) and define the endpoints and schemas with **OpenAPI 3**, using **Springdoc** to expose the schema and **Swagger UI** for interactive documentation. Treat the API contract as the source of truth and generate TypeScript types for the frontend from it (for example, with `openapi-typescript`). This would make API changes more visible and help ensure frontend request and response types stay aligned with the backend.
+- Issue: The API uses unversioned `/api/...` routes and its contract is documented manually, which can make backend/frontend drift harder to detect. Explicit versioning is most useful when clients need compatibility across independently deployed or breaking API changes; it may be unnecessary if this app's frontend and backend are always deployed together.
+- Proposal: Adopt **OpenAPI 3** as the API contract and decide whether to generate it from the backend with **Springdoc** or maintain it contract-first. Expose interactive documentation with **Swagger UI** and generate frontend TypeScript types from the contract (for example, with `openapi-typescript`) to improve compile-time alignment. Generated types do not validate API responses at runtime. Add a versioned route such as `/api/v1` if client compatibility requirements justify it; versioning alone does not make breaking changes safe.
 
 ## Java
 
 - Issue: The backend is pinned to **Java 21** and **Spring Boot 3.3.5**, whose documented Java compatibility does not include Java 25 or 27.
-- Recommendation: Consider moving to **Java 25**, the current **LTS (Long-Term Support)**, as part of a coordinated **Spring Boot** upgrade to a release that officially supports it. The application code does not appear to require Java 21 specifically, but changing only the Java version would leave the project outside the current Spring Boot release's supported range. Verify the backend tests on Java 25. Do not target Java 27 as the production baseline unless there is a specific need, since it is a non-LTS release.
+- Recommendation: Consider moving to **Java 25**, the current **LTS (Long-Term Support)**, as part of a coordinated **Spring Boot** upgrade to a release that officially supports it. The application code does not appear to require Java 21 specifically, but changing only the Java version would leave the project outside the current Spring Boot release's supported range. Update the CI and runtime baselines and verify the backend tests on Java 25. Java 27 is a viable choice when there is a specific need and the team accepts its non-LTS support and upgrade cadence; otherwise, prefer Java 25 as the production baseline.
 
 ## UX
 
-- Filters and pagination state should be synced with url params for easy user access to a specific state.
-  Ie: `http://localhost:5173/balance?page=2&filter=sales`
+- Sync filters and pagination state with URL parameters so users can link to or revisit a specific view. Define handling for invalid or out-of-range page numbers and unsupported filter values, and document whether the URL page is one-based (for example, `http://localhost:5173/balance?page=2&filter=sales`) if the UI uses zero-based indexing internally.
