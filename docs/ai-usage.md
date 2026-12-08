@@ -1,8 +1,8 @@
-## AI usage in this challenge
+# AI usage in this challenge
 
 AI agent tools were used in most steps of the software development lifecycle to guide the output using specific skills:
 
-# Agnostic
+## Agnostic
 
 - Planning
   `/grill-with-docs`: Starts a discussion between a human and an AI agent that produces an ADR.
@@ -13,14 +13,21 @@ AI agent tools were used in most steps of the software development lifecycle to 
   `/implement`: Implements a given ticket.
   `/code-review`: Performs a critical review of the current branch.
 
-# Tests
+## Tests
 
 - https://github.com/affaan-m/ecc --skill springboot-tdd
 
 - https://github.com/antfu/skills --skill vitest
 - https://github.com/itechmeat/llm-code --skill react-testing-library
 
-# FE
+## BE
+
+- https://github.com/github/awesome-copilot --skill
+  java-springboot
+  sql-optimization
+  sql-code-review
+
+## FE
 
 - https://github.com/googlechrome/modern-web-guidance --skill modern-web-guidance
 - https://github.com/addyosmani/web-quality-skills --skill accessibility
