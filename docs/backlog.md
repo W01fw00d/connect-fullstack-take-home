@@ -42,7 +42,7 @@
 
 ## SQL
 
-- Validate listing query plans against realistic data and the production database; consider a composite index on `(supplier_id, fulfilment_date, id)` for filtering and sorting.
+- Validate listing query plans against realistic data and the production database; consider a composite index on `(supplier_id, fulfilment_date, id)` for filtering and sorting. Manual EXPLAIN of the supplier-filtered listing query on the H2 seed data used `idx_transactions_supplier`; it did not show `idx_transactions_fulfilment`.
 
 - Reduce daily-balance aggregation cost if profiling shows it is significant; consider projecting only required page fields or moving running-balance calculation into the database.
 
