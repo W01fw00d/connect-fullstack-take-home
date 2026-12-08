@@ -7,6 +7,11 @@
 
 ---
 
+- Issue: `fulfilment_date` is nullable, but `TransactionEntryDto.from` converts it to a string without null handling, which can fail when listing a transaction without a date.
+- Proposal: Either require a fulfilment date or handle null safely in the response mapping.
+
+---
+
 - Issue: `SUPPLIER_ID` is hardcoded in the source and exposes a backend-internal identifier to the frontend. An identifier is not necessarily a secret, especially if it is already visible to the client or required for client requests.
 - Proposal: Review whether the frontend needs this configuration; externalize it if it varies by deployment, while recognizing that frontend configuration is still visible to users.
 
@@ -26,16 +31,32 @@
 
 - Implement end-to-end tests that cover the core application flow with the frontend, backend, and H2 database running together. **Playwright** is a suitable browser-testing tool.
 
-## API
-
-- Issue: The API uses unversioned `/api/...` routes and its contract is documented manually, which can make backend/frontend drift harder to detect. Explicit versioning is most useful when clients need compatibility across independently deployed or breaking API changes; it may be unnecessary if this app's frontend and backend are always deployed together.
-- Proposal: Adopt **OpenAPI 3** as the API contract and decide whether to generate it from the backend with **Springdoc** or maintain it contract-first. Expose interactive documentation with **Swagger UI** and generate frontend TypeScript types from the contract (for example, with `openapi-typescript`) to improve compile-time alignment. Generated types do not validate API responses at runtime. Add a versioned route such as `/api/v1` if client compatibility requirements justify it; versioning alone does not make breaking changes safe.
-
 ## Java
 
 - Issue: The backend is pinned to **Java 21** and **Spring Boot 3.3.5**, whose documented Java compatibility does not include Java 25 or 27.
 - Recommendation: Consider moving to **Java 25**, the current **LTS (Long-Term Support)**, as part of a coordinated **Spring Boot** upgrade to a release that officially supports it. The application code does not appear to require Java 21 specifically, but changing only the Java version would leave the project outside the current Spring Boot release's supported range. Update the CI and runtime baselines and verify the backend tests on Java 25. Java 27 is a viable choice when there is a specific need and the team accepts its non-LTS support and upgrade cadence; otherwise, prefer Java 25 as the production baseline.
 
-## UX
+---
+
+- Add Bean Validation to webhook payloads and a global exception handler that returns consistent Problem Details for invalid input and expected persistence conflicts.
+
+## SQL
+
+- Validate listing query plans against realistic data and the production database; consider a composite index on `(supplier_id, fulfilment_date, id)` for filtering and sorting.
+
+- Reduce daily-balance aggregation cost if profiling shows it is significant; consider projecting only required page fields or moving running-balance calculation into the database.
+
+- Consider keyset pagination for transaction listing if deep-page performance becomes a concern. Use the last row's `(fulfilment_date, id)` as a cursor, with deterministic ordering and explicit handling for nullable fulfilment dates. This avoids scanning past increasingly large offsets and suits sequential next/previous navigation, but requires a cursor-based API and does not naturally support arbitrary page-number jumps. Keeping total-page metadata may still require a count query.
+
+## API
+
+- Issue: The API uses unversioned `/api/...` routes and its contract is documented manually, which can make backend/frontend drift harder to detect. Explicit versioning is most useful when clients need compatibility across independently deployed or breaking API changes; it may be unnecessary if this app's frontend and backend are always deployed together.
+- Proposal: Adopt **OpenAPI 3** as the API contract and decide whether to generate it from the backend with **Springdoc** or maintain it contract-first. Expose interactive documentation with **Swagger UI** and generate frontend TypeScript types from the contract (for example, with `openapi-typescript`) to improve compile-time alignment. Generated types do not validate API responses at runtime. Add a versioned route such as `/api/v1` if client compatibility requirements justify it; versioning alone does not make breaking changes safe.
+
+## Frontend
+
+- The frontend has no linter. Consider adding **ESLint** for checks TypeScript and Prettier do not provide, especially React Hooks rules and suspicious code patterns; expose it through a `lint` script.
+
+---
 
 - Sync filters and pagination state with URL parameters so users can link to or revisit a specific view. Define handling for invalid or out-of-range page numbers and unsupported filter values, and document whether the URL page is one-based (for example, `http://localhost:5173/balance?page=2&filter=sales`) if the UI uses zero-based indexing internally.

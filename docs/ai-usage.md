@@ -20,6 +20,13 @@ AI agent tools were used in most steps of the software development lifecycle to 
 - https://github.com/antfu/skills --skill vitest
 - https://github.com/itechmeat/llm-code --skill react-testing-library
 
+## BE
+
+- https://github.com/github/awesome-copilot --skill
+  java-springboot
+  sql-optimization
+  sql-code-review
+
 ## FE
 
 - https://github.com/googlechrome/modern-web-guidance --skill modern-web-guidance
