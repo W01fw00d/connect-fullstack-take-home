@@ -34,6 +34,11 @@
 - Issue: The API uses unversioned `/api/...` routes and its contract is documented manually, which makes breaking changes harder to manage and can cause the backend and frontend to drift.
 - Proposal: Introduce an explicit API version (for example, `/api/v1`) and define the endpoints and schemas with **OpenAPI 3**, using **Springdoc** to expose the schema and **Swagger UI** for interactive documentation. Treat the API contract as the source of truth and generate TypeScript types for the frontend from it (for example, with `openapi-typescript`). This would make API changes more visible and help ensure frontend request and response types stay aligned with the backend.
 
+## Java
+
+- Issue: The backend is pinned to **Java 21** and **Spring Boot 3.3.5**, whose documented Java compatibility does not include Java 25 or 27.
+- Recommendation: Consider moving to **Java 25**, the current **LTS (Long-Term Support)**, as part of a coordinated **Spring Boot** upgrade to a release that officially supports it. The application code does not appear to require Java 21 specifically, but changing only the Java version would leave the project outside the current Spring Boot release's supported range. Verify the backend tests on Java 25. Do not target Java 27 as the production baseline unless there is a specific need, since it is a non-LTS release.
+
 ## UX
 
 - Filters and pagination state should be synced with url params for easy user access to a specific state.
