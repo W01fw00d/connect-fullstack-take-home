@@ -22,8 +22,6 @@ export function TransactionsList({
   onTransactionClick,
   isDisabled = false,
 }: TransactionsListProps) {
-  // TODO: are these useMemo necessary for improving performance?
-  // If so, if we remove then, do the App still work?
   const grouped = useMemo(
     () => groupTransactionsByDate(transactions),
     [transactions],
